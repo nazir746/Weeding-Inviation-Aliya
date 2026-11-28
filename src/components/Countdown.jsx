@@ -21,30 +21,33 @@ const CountdownBox = ({ value, label }) => (
   </div>
 );
 
+const computeCountdown = (targetDate) => {
+  const distance = new Date(targetDate).getTime() - Date.now();
+  if (distance < 0) {
+    return { hasReached: true, timeLeft: null };
+  }
+  return {
+    hasReached: false,
+    timeLeft: {
+      days: Math.floor(distance / 86400000),
+      hours: Math.floor((distance % 86400000) / 3600000),
+      minutes: Math.floor((distance % 3600000) / 60000),
+      seconds: Math.floor((distance % 60000) / 1000),
+    },
+  };
+};
+
 const Countdown = ({ targetDate }) => {
-  const [timeLeft, setTimeLeft] = useState(null);
-  const [hasReached, setHasReached] = useState(false);
+  const [state, setState] = useState(() => computeCountdown(targetDate));
 
   useEffect(() => {
-    const tick = () => {
-      const now = new Date().getTime();
-      const distance = new Date(targetDate).getTime() - now;
-      if (distance < 0) {
-        setHasReached(true);
-        return;
-      }
-      setHasReached(false);
-      setTimeLeft({
-        days: Math.floor(distance / 86400000),
-        hours: Math.floor((distance % 86400000) / 3600000),
-        minutes: Math.floor((distance % 3600000) / 60000),
-        seconds: Math.floor((distance % 60000) / 1000),
-      });
-    };
-    tick();
-    const t = setInterval(tick, 1000);
+    const t = setInterval(() => {
+      setState(computeCountdown(targetDate));
+    }, 1000);
     return () => clearInterval(t);
   }, [targetDate]);
+
+  const { timeLeft, hasReached } = state;
 
   if (hasReached)
     return (

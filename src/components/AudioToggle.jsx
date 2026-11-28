@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { wedding } from '../weddingConfig';
 
 const AudioToggle = () => {
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [userMuted, setUserMuted] = useState(false);
   const audioRef = useRef(null);
 
@@ -16,27 +16,18 @@ const AudioToggle = () => {
         audioRef.current
           .play()
           .then(() => setIsPlaying(true))
-          .catch(() => setIsPlaying(false));
-      }
-    };
-
-    attemptPlay();
-
-    const handleFirstGesture = () => {
-      if (!userMuted && audioRef.current && audioRef.current.paused) {
-        audioRef.current
-          .play()
-          .then(() => setIsPlaying(true))
           .catch(() => {});
       }
     };
 
+    const handleFirstGesture = () => {
+      attemptPlay();
+    };
+
     window.addEventListener('click', handleFirstGesture, { once: true });
-    window.addEventListener('touchstart', handleFirstGesture, { once: true });
 
     return () => {
       window.removeEventListener('click', handleFirstGesture);
-      window.removeEventListener('touchstart', handleFirstGesture);
     };
   }, [userMuted]);
 
@@ -57,7 +48,7 @@ const AudioToggle = () => {
 
   return (
     <div className="fixed right-5 z-[70] bottom-[calc(1.25rem+env(safe-area-inset-bottom))]">
-      <audio ref={audioRef} loop preload="auto" src={wedding.musicUrl} />
+      <audio ref={audioRef} loop preload="none" src={wedding.musicUrl} />
       <motion.button
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}

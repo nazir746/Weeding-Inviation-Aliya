@@ -3,8 +3,8 @@ import { Calendar, MapPin, Clock, ExternalLink } from 'lucide-react';
 import { wedding } from '../weddingConfig';
 
 const cardAnim = {
-  hidden: { opacity: 0, y: 28 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
 };
 
 const BentoCard = ({ children, className = '', delay = 0, noPadding = false }) => (
@@ -88,7 +88,7 @@ const BentoGrid = () => (
     </BentoCard>
 
     {/* Location */}
-    <BentoCard noPadding delay={0.1}>
+    <BentoCard noPadding delay={0.05}>
       <div className="p-6 pb-4">
         <SectionLabel icon={MapPin} text="Venue" />
         <p className="font-serif text-xl mb-1" style={{ color: '#FAF6EE' }}>{wedding.venue}</p>

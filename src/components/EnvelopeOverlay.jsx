@@ -1,21 +1,28 @@
 import { motion } from 'framer-motion';
-import { useState } from 'react';
-import Confetti from './Confetti';
+import { useEffect, useRef, useState } from 'react';
 
-const EnvelopeOverlay = ({ onReveal }) => {
+const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
   const [isRevealing, setIsRevealing] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleReveal = () => {
     if (isRevealing) return;
     setIsRevealing(true);
-    setTimeout(onReveal, 900);
+    onStartReveal?.();
+    timerRef.current = setTimeout(onReveal, 140);
   };
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.05 }}
-      transition={{ duration: 1, ease: 'easeInOut' }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
       style={{ background: 'radial-gradient(ellipse at center, #100D06 0%, #070707 60%, #040404 100%)' }}
     >
@@ -28,15 +35,17 @@ const EnvelopeOverlay = ({ onReveal }) => {
       />
 
       <motion.div
-        initial={{ scale: 0.95, opacity: 1, y: 5 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        transition={{ duration: 1.2, ease: [0.34, 1.56, 0.64, 1] }}
+        initial={{ scale: 0.98, opacity: 1 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
         className="relative z-10 flex flex-col items-center"
       >
 
         {/* The Envelope */}
         <motion.button
           onClick={handleReveal}
+          onPointerEnter={onPrepare}
+          onTouchStart={onPrepare}
           disabled={isRevealing}
           whileHover={!isRevealing ? { scale: 1.02, y: -4 } : {}}
           whileTap={!isRevealing ? { scale: 0.98 } : {}}
@@ -55,7 +64,7 @@ const EnvelopeOverlay = ({ onReveal }) => {
                 ? { y: '-65%', rotateX: -12, opacity: 1 }
                 : { y: 0, rotateX: 0, opacity: 1 }
             }
-            transition={{ duration: 0.8, delay: isRevealing ? 0.5 : 0, ease: [0.34, 1.56, 0.64, 1] }}
+            transition={{ duration: 0.24, delay: isRevealing ? 0.03 : 0, ease: 'easeOut' }}
           >
             <div className="text-center px-3 py-1.5 w-full flex flex-col items-center justify-center">
               {/* Bismillah */}
@@ -117,7 +126,7 @@ const EnvelopeOverlay = ({ onReveal }) => {
             className="envelope-flap"
             initial={false}
             animate={isRevealing ? { rotateX: -178 } : { rotateX: 0 }}
-            transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
+            transition={{ duration: 0.24, ease: [0.65, 0, 0.35, 1] }}
             style={{ transformStyle: 'preserve-3d' }}
           />
 
@@ -142,19 +151,16 @@ const EnvelopeOverlay = ({ onReveal }) => {
             }}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.6 }}
+              initial={{ opacity: 1, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5, duration: 0.8, ease: [0.34, 1.56, 0.64, 1] }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
             >
             <motion.div
               animate={isRevealing
-                ? { scale: [1, 1.8, 0], opacity: [1, 1, 0] }
+                ? { scale: 1.08, opacity: 1 }
                 : { scale: 1, opacity: 1 }
               }
-              transition={isRevealing
-                ? { duration: 1, delay: 0.2, ease: 'easeInOut' }
-                : { duration: 0.3 }
-              }
+              transition={{ duration: 0.18, ease: 'easeOut' }}
               style={{
                 filter: 'drop-shadow(0 0 20px rgba(212,175,55,0.7)) drop-shadow(0 0 40px rgba(212,175,55,0.3))'
               }}
@@ -211,9 +217,9 @@ const EnvelopeOverlay = ({ onReveal }) => {
 
         {/* Hint Text */}
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={{ opacity: 0.85 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 1 }}
+          transition={{ duration: 0.15 }}
           className="mt-10 text-center"
         >
           <motion.div
@@ -232,8 +238,6 @@ const EnvelopeOverlay = ({ onReveal }) => {
           </motion.div>
         </motion.div>
       </motion.div>
-
-      {isRevealing && <Confetti />}
     </motion.div>
   );
 };

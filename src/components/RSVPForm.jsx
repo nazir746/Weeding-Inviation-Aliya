@@ -149,10 +149,10 @@ const RSVPForm = () => {
   return (
     <div className="px-4 mb-20">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
         className="glass-card rounded-3xl overflow-hidden"
         style={{
           background: 'linear-gradient(145deg, rgba(20,15,5,0.9) 0%, rgba(12,9,3,0.95) 100%)',
