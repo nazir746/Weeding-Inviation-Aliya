@@ -160,6 +160,11 @@ export const wedding = {
   // ── Music ──
   musicUrl: '/shukran_allah_remix.mp3',
 
+  // ── Contact ──
+  contactPhone: '+91 78638 85185',
+  contactPhoneHref: 'tel:+917863885185',
+  contactWhatsAppUrl: 'https://wa.me/917863885185',
+
   // ── Social ──
   hashtag: '#AliyaAndNazir',
 

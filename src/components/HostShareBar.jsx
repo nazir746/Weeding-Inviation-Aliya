@@ -36,7 +36,7 @@ const HostShareBar = ({
   const eventLines = selectedEvents
     .map((ev) => `• *${ev.title}:* ${ev.dayLabel} · ${ev.time} (${ev.venueShort})`)
     .join('\n');
-  const message = `${greetingLine}*Wedding Invitation: ${wedding.names}*\n${eventLines}\n*City:* ${wedding.locationShort}`;
+  const message = `${greetingLine}*Wedding Invitation: ${wedding.names}*\n${eventLines}\n*City:* ${wedding.locationShort}\n*Contact:* ${wedding.contactPhone}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(`${inviteUrl}\n\n${message}`)}`;
 
   const toggleEvent = (id) => {

@@ -4,6 +4,7 @@ import BentoGrid from './BentoGrid';
 import RSVPForm from './RSVPForm';
 import OrnamentDivider from './OrnamentDivider';
 import ActionsBar from './ActionsBar';
+import ContactSection from './ContactSection';
 import GiftSection from './GiftSection';
 import BismillahCalligraphy from './BismillahCalligraphy';
 import ParentsSection from './ParentsSection';
@@ -244,6 +245,7 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
 
         <BentoGrid selectedEvents={selectedEvents} />
         <ActionsBar selectedEvents={selectedEvents} />
+        <ContactSection />
         <GiftSection />
       </div>
 
