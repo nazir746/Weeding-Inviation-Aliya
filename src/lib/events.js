@@ -15,6 +15,11 @@ const ORDINAL = (n) => {
   }
 };
 
+export const stripHostPath = (pathname) => {
+  if (typeof pathname !== 'string') return '/';
+  return pathname.replace(/\/aliyahost\/?$/i, '') || '/';
+};
+
 export const ALL_EVENT_IDS = wedding.events.map((e) => e.id);
 
 export const parseEventsParam = (raw) => {

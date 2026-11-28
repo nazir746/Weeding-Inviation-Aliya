@@ -4,10 +4,12 @@
 
 const searchParams =
   typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+const pathname =
+  typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '').toLowerCase() : '';
 
 const guestParam = searchParams?.get('guest')?.trim() || null;
 const eventsParamRaw = searchParams?.get('events')?.trim() || null;
-const isHostMode = searchParams?.has('host') ?? false;
+const isHostMode = pathname === '/aliyahost' || (searchParams?.has('host') ?? false);
 
 const EVENTS = [
   {

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Copy, Check, MessageCircle, UserPlus, ChevronUp, ChevronDown, Calendar } from 'lucide-react';
 import { wedding } from '../weddingConfig';
-import { ALL_EVENT_IDS, getSelectedEvents } from '../lib/events';
+import { ALL_EVENT_IDS, getSelectedEvents, stripHostPath } from '../lib/events';
 
 const buildGuestInviteUrl = (guestName, selectedEventIds) => {
   if (typeof window === 'undefined') return '';
-  const url = new URL(window.location.origin + window.location.pathname);
+  const url = new URL(window.location.origin + stripHostPath(window.location.pathname));
   const trimmed = guestName.trim();
   if (trimmed) url.searchParams.set('guest', trimmed);
   if (

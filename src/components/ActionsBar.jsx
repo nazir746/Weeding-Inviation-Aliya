@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarPlus, MapPin, Share2, MessageCircle, Check, Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { wedding } from '../weddingConfig';
-import { formatOrdinalDatesLine, joinLabels } from '../lib/events';
+import { formatOrdinalDatesLine, joinLabels, stripHostPath } from '../lib/events';
 
 const toCalendarUTC = (iso, offsetHours = 0) => {
   const d = new Date(new Date(iso).getTime() + offsetHours * 3600 * 1000);
@@ -13,6 +13,7 @@ const toCalendarUTC = (iso, offsetHours = 0) => {
 const getCleanShareUrl = () => {
   if (typeof window === 'undefined') return '';
   const url = new URL(window.location.href);
+  url.pathname = stripHostPath(url.pathname);
   url.searchParams.delete('guest');
   url.searchParams.delete('host');
   return url.toString();
