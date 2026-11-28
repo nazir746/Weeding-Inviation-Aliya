@@ -2,10 +2,11 @@
 //  WEDDING CONFIG
 // ═══════════════════════════════════════════════════════════════
 
-const guestParam =
-  typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('guest')
-    : null;
+const searchParams =
+  typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+
+const guestParam = searchParams?.get('guest')?.trim() || null;
+const isHostMode = searchParams?.has('host') ?? false;
 
 export const wedding = {
   // ── Couple ──
@@ -20,18 +21,20 @@ export const wedding = {
   brideFather: 'Abdul Salam Ibrahim Dhapa',
   brideMother: 'Nasim Abdul Salam Dhapa',
 
-  // ── Events ──
-  nikkahDateISO: '2026-12-05T16:30:00',
-  walimahDateISO: '2026-12-06T10:00:00',
+  // ── Events (IST +05:30 so countdown & calendar are accurate worldwide) ──
+  nikkahDateISO: '2026-12-05T16:30:00+05:30',
+  walimahDateISO: '2026-12-06T10:00:00+05:30',
 
   // Countdown targets the first event (Nikkah)
-  dateISO: '2026-12-05T16:30:00',
+  dateISO: '2026-12-05T16:30:00+05:30',
   displayDate: '5th & 6th December 2026',
   displayTime: 'After Asr',
   durationHours: 4,
+  walimahDurationHours: 4,
 
   // ── Venue ──
   venue: 'At Home',
+  locationShort: 'Himmatnagar, Gujarat',
   address: 'Aman House, Opposite Ammar Bin Yasin Masjid, Ilol Talav, Himmatnagar, Sabarkantha, Gujarat',
   // Embed URL — exact coordinates: 23.6498716, 72.893228
   mapsEmbedUrl:
@@ -56,6 +59,7 @@ export const wedding = {
 
   // ── Guest ──
   guest: guestParam,
+  isHostMode,
 
   // ── Quranic Quote ──
   quote:

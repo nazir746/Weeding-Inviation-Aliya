@@ -38,6 +38,13 @@ export const submitRsvp = async (payload) => {
       initialized = true;
     }
 
+    const guestCount = Number(payload.guests) > 1 ? `${payload.guests} Guests` : '1 Guest';
+    const eventText = payload.events ? ` — ${payload.events}` : '';
+    const attendanceLabel =
+      payload.attendance === 'attending'
+        ? `InshaAllah attending${eventText} (${guestCount})`
+        : 'Regretfully declining';
+
     const response = await emailjs.send(
       SERVICE_ID,
       TEMPLATE_ID,
@@ -46,7 +53,7 @@ export const submitRsvp = async (payload) => {
         to_name: wedding.names,
         from_name: payload.name,
         name: payload.name,
-        attendance: payload.attendance === 'attending' ? 'InshaAllah attending' : 'Regretfully declining',
+        attendance: attendanceLabel,
         wishes: payload.wishes ?? '',
         created_at: new Date().toLocaleString('en-GB', {
           day: 'numeric',

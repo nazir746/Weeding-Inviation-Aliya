@@ -33,3 +33,30 @@
 - `npm run lint`: passed (`eslint .`, exit code `0`).
 - `npm run build`: passed (`dist/assets/index-De0yZBSe.js` `379.05 kB`, `dist/assets/es-DaAWlbeh.js` `3.49 kB` EmailJS chunk, `dist/assets/index-CcJ4WfaN.css` `20.11 kB`).
 - Headless Chrome CDP verification (`http://localhost:5173/`): `0` runtime/console errors, instant envelope render with zero delay on seal/hint, immediate synchronous hero mount (`h1Opacity: "1"`) with zero black screen gap during reveal.
+
+
+---
+
+## 2026-11-28 — Full Audit Fixes, Flower Shower Enhancement, Map & Audio/Typography Polish
+
+### Issues & Gaps Resolved
+1. **Serif Font Fallback (`Times New Roman`)** (`tailwind.config.js`):
+   - `fontFamily.serif` referenced unloaded `Playfair Display`; updated to `['"Cormorant Garamond"', 'Georgia', 'serif']` and removed dead `/assets/pattern.png` & `/assets/archway.png` entries.
+2. **Missing IST Timezone & Single-Event Calendar + StrictMode Blob Revocation** (`src/weddingConfig.js`, `src/components/ActionsBar.jsx`):
+   - Added explicit `+05:30` IST offsets to `nikkahDateISO`, `walimahDateISO`, and `dateISO`.
+   - Converted Google Calendar & `.ics` timestamps to exact UTC (`20261205T110000Z`, `20261206T043000Z`), included both Nikkah & Walima `VEVENT`s in `.ics` with `UID`/`DTSTAMP`, created/revoked the `.ics` `Blob` URL safely on click (avoiding React 19 `StrictMode` premature `URL.revokeObjectURL` failure), and stripped `?guest=` from shared URLs.
+3. **RSVP Silent Failure & Unused Anti-Bot Timer** (`src/components/RSVPForm.jsx`, `src/lib/email.js`):
+   - Wired real error handling (`setError(...)` including 429 rate-limit notice) instead of showing success when EmailJS fails, added `startedAtRef` min-time check alongside honeypot, and added Events Attending (`Both Events`, `Nikkah Only`, `Walima Only`) and Guest Count (`1–6+`) selectors formatted into the existing `attendance` EmailJS field.
+4. **Flower Shower Layering, Safari SVG Safety & Interactive Bloom** (`src/components/FlowerShower.jsx`, `src/App.jsx`, `src/index.css`):
+   - Replaced cross-SVG `url(#id)` references and 3D `rotateX` keyframes with self-contained SVG fills and 2D GPU-composited `translate3d/rotate/scaleX` keyframes; split into backdrop (`z-[5]`) + soft foreground (`z-[25]`) petals, added a floating toggle pill above `AudioToggle`, and added tap-to-bloom 7-petal bursts on non-control areas of the invitation.
+5. **Map, Venue & Audio Contrast Polish** (`src/components/BentoGrid.jsx`, `src/components/AudioToggle.jsx`, `src/components/EnvelopeOverlay.jsx`):
+   - Added `Copy Address` button, uniform `p-4 sm:p-6` padding, dark-gold framed map container, and `wedding.locationShort` config lookup in `BentoGrid`.
+   - Switched `AudioToggle` to `bg-[#120E06]/95` (removing `backdrop-blur-md` for iOS Safari stability and high contrast over the light map) and added `visibilitychange` auto-pause/resume.
+   - Added personalized `For {wedding.guest}` greeting on the sealed envelope letter in `EnvelopeOverlay`.
+6. **Dead CSS Cleanup** (`src/index.css`):
+   - Removed unused `.islamic-overlay`, `.aurora-blob`, `.gold-divider`, and `@keyframes spin-gold`.
+
+### Verification
+- `npm run lint`: passed (`eslint .`, exit code `0`).
+- `npm run build`: passed (`dist/assets/index-kpcarY4u.js` `390.24 kB`, `dist/assets/es-DaAWlbeh.js` `3.49 kB`, `dist/assets/index-DLhxTu9W.css` `21.48 kB`).
+- Headless Chrome audit (`http://localhost:5173/?guest=Test%20Guest`): `0` console/runtime errors, `horizOverflow: false`, `bentoFontFamily: "\"Cormorant Garamond\", Georgia, serif"`, `audioBackdropFilter: "none"`, `petalCount: 18`, `BURST PETALS ON TAP: 7`, `icsEventCount: 2` (`790` bytes, both UTC `DTSTART`s verified), `gcalHasUTC: true`, `waLeaksGuestParam: false`, `hasCopyAddress: true`, `rsvpEventBtns: 3`, `rsvpGuestBtns: 6`.

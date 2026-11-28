@@ -9,7 +9,10 @@ import BismillahCalligraphy from './BismillahCalligraphy';
 import ParentsSection from './ParentsSection';
 import { wedding } from '../weddingConfig';
 
-const InvitationContent = () => (
+const InvitationContent = ({ guestOverride }) => {
+  const displayGuest = (guestOverride ?? wedding.guest)?.trim() || null;
+
+  return (
   <>
     {/* ── HERO ── */}
     <section className="relative pt-12 pb-16 px-3 sm:px-6 flex flex-col items-center text-center overflow-hidden">
@@ -66,7 +69,7 @@ const InvitationContent = () => (
         </div>
 
         {/* Guest greeting */}
-        {wedding.guest && (
+        {displayGuest && (
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -74,7 +77,7 @@ const InvitationContent = () => (
             className="font-serif italic mb-3"
             style={{ color: 'rgba(212,175,55,0.8)', fontSize: '1.1rem' }}
           >
-            Dear {wedding.guest},
+            Dear {displayGuest},
           </motion.p>
         )}
 
@@ -239,7 +242,7 @@ const InvitationContent = () => (
             The Celebration
           </h2>
           <p className="text-sm leading-relaxed max-w-xs mx-auto font-sans"
-            style={{ color: 'rgba(250,246,238,0.4)', letterSpacing: '0.03em' }}>
+            style={{ color: 'rgba(250,246,238,0.58)', letterSpacing: '0.03em' }}>
             We joyfully invite you to witness this blessed union
           </p>
         </motion.div>
@@ -268,6 +271,7 @@ const InvitationContent = () => (
       </p>
     </footer>
   </>
-);
+  );
+};
 
 export default InvitationContent;

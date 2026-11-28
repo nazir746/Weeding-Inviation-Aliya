@@ -2,9 +2,10 @@ import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { wedding } from '../weddingConfig';
 
-const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
+const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride }) => {
   const [isRevealing, setIsRevealing] = useState(false);
   const timerRef = useRef(null);
+  const displayGuest = (guestOverride ?? wedding.guest)?.trim() || null;
 
   useEffect(() => {
     return () => {
@@ -41,6 +42,24 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
         transition={{ duration: 0.18, ease: 'easeOut' }}
         className="relative z-10 flex flex-col items-center"
       >
+
+        {displayGuest && (
+          <div className="mb-6 text-center px-4">
+            <p className="text-[9px] uppercase tracking-[0.38em] font-sans mb-1.5" style={{ color: 'rgba(212,175,55,0.62)' }}>
+              Specially For
+            </p>
+            <p
+              className="font-serif italic text-2xl sm:text-3xl leading-tight"
+              style={{
+                color: '#F5E6A3',
+                textShadow: '0 0 24px rgba(212,175,55,0.28)',
+              }}
+            >
+              {displayGuest}
+            </p>
+            <div className="w-20 h-px mx-auto mt-3" style={{ background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.45), transparent)' }} />
+          </div>
+        )}
 
         {/* The Envelope */}
         <motion.button
@@ -86,8 +105,8 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
                 <div className="h-px flex-1" style={{ background: 'linear-gradient(-90deg, transparent, rgba(100,70,10,0.35))' }} />
               </div>
 
-              <p style={{ color: 'rgba(50,35,5,0.45)', fontSize: '7px', letterSpacing: '0.35em', textTransform: 'uppercase', fontFamily: 'Inter, sans-serif', marginBottom: '3px' }}>
-                Wedding Invitation
+              <p style={{ color: 'rgba(50,35,5,0.55)', fontSize: '7px', letterSpacing: '0.35em', textTransform: 'uppercase', fontFamily: 'Inter, sans-serif', marginBottom: '3px' }}>
+                {displayGuest ? `For ${displayGuest}` : 'Wedding Invitation'}
               </p>
 
               {/* Couple names on letter */}
@@ -113,7 +132,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
                 <div className="h-px flex-1" style={{ background: 'linear-gradient(-90deg, transparent, rgba(100,70,10,0.3))' }} />
               </div>
 
-              <p style={{ color: 'rgba(50,35,5,0.35)', fontSize: '6px', letterSpacing: '0.25em', textTransform: 'uppercase', fontFamily: 'Inter, sans-serif', marginTop: '3px' }}>
+              <p style={{ color: 'rgba(50,35,5,0.45)', fontSize: '6px', letterSpacing: '0.25em', textTransform: 'uppercase', fontFamily: 'Inter, sans-serif', marginTop: '3px' }}>
                 5 &amp; 6 December 2026
               </p>
             </div>
@@ -228,7 +247,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
             transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
           >
             <p className="text-[11px] uppercase tracking-[0.5em] font-sans"
-              style={{ color: 'rgba(212,175,55,0.6)' }}>
+              style={{ color: 'rgba(212,175,55,0.78)' }}>
               {isRevealing ? 'Opening…' : 'Tap to Open'}
             </p>
             <div className="flex items-center justify-center gap-2 mt-3">

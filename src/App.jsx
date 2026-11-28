@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import EnvelopeOverlay from './components/EnvelopeOverlay';
 import InvitationContent from './components/InvitationContent';
@@ -7,11 +7,18 @@ import Particles from './components/Particles';
 import ScrollProgress from './components/ScrollProgress';
 import Confetti from './components/Confetti';
 import FlowerShower from './components/FlowerShower';
+import HostShareBar from './components/HostShareBar';
 import { preloadBismillah } from './lib/preload';
+import { wedding } from './weddingConfig';
 
 function App() {
   const [isRevealed, setIsRevealed] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [petalsEnabled, setPetalsEnabled] = useState(true);
+  const [bursts, setBursts] = useState([]);
+  const [hostGuest, setHostGuest] = useState(wedding.guest || '');
+  const burstIdRef = useRef(0);
+  const burstTimersRef = useRef([]);
 
   // Prefetch & decode hero calligraphy right after the envelope mounts
   useEffect(() => {
@@ -30,18 +37,52 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [showConfetti]);
 
+  useEffect(() => {
+    const timers = burstTimersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
   const handleStartReveal = () => {
     preloadBismillah();
     setShowConfetti(true);
+  };
+
+  // Interactive petal bloom when tapping non-control areas of the invitation
+  const handleInvitationTap = (e) => {
+    if (!petalsEnabled) return;
+    if (!e.clientX && !e.clientY) return;
+    if (e.target.closest('a, button, input, textarea, select, label, iframe')) return;
+
+    const id = ++burstIdRef.current;
+    const x = e.clientX;
+    const y = e.clientY;
+    setBursts((prev) => [...prev.slice(-2), { id, x, y }]);
+
+    const timer = window.setTimeout(() => {
+      setBursts((prev) => prev.filter((b) => b.id !== id));
+    }, 1400);
+    burstTimersRef.current.push(timer);
   };
 
   return (
     <div className="min-h-dvh bg-midnight text-cream overflow-x-hidden selection:bg-gold/30">
 
       {isRevealed && <ScrollProgress />}
+      {wedding.isHostMode && (
+        <HostShareBar guestName={hostGuest} onChangeGuest={setHostGuest} />
+      )}
       <Particles />
       <AudioToggle />
       {showConfetti && <Confetti />}
+      {isRevealed && (
+        <FlowerShower
+          enabled={petalsEnabled}
+          bursts={bursts}
+          onToggle={() => setPetalsEnabled((v) => !v)}
+        />
+      )}
 
       {/* Mobile ambient glow - using radial-gradients instead of filter:blur for iOS performance */}
       <div className="fixed inset-0 md:hidden z-0 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -58,10 +99,10 @@ function App() {
       {isRevealed && (
         <div
           key="content"
+          onClick={handleInvitationTap}
           className="relative z-10 mx-auto w-full max-w-xl md:max-w-3xl px-3 sm:px-6 bg-midnight min-h-dvh shadow-2xl shadow-gold/5"
         >
-          <FlowerShower />
-          <InvitationContent />
+          <InvitationContent guestOverride={wedding.isHostMode ? hostGuest : undefined} />
         </div>
       )}
 
@@ -69,6 +110,7 @@ function App() {
         {!isRevealed && (
           <EnvelopeOverlay
             key="overlay"
+            guestOverride={wedding.isHostMode ? hostGuest : undefined}
             onPrepare={preloadBismillah}
             onStartReveal={handleStartReveal}
             onReveal={() => setIsRevealed(true)}

@@ -154,43 +154,6 @@ input, select, textarea, button {
   pointer-events: none;
 }
 
-/* ── Islamic Pattern Overlay ─────────────────────────────────────── */
-.islamic-overlay {
-  background-image: 
-    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(212,175,55,0.02) 40px, rgba(212,175,55,0.02) 41px),
-    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(212,175,55,0.02) 40px, rgba(212,175,55,0.02) 41px);
-}
-
-/* ── Aurora Blobs ────────────────────────────────────────────────── */
-.aurora-blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(100px);
-  pointer-events: none;
-}
-
-/* ── Section Divider ─────────────────────────────────────────────── */
-.gold-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.gold-divider::before,
-.gold-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212,175,55,0.4));
-  max-width: 100px;
-}
-
-.gold-divider::after {
-  background: linear-gradient(-90deg, transparent, rgba(212,175,55,0.4));
-}
-
 /* ── Countdown Number ────────────────────────────────────────────── */
 .countdown-box {
   background: linear-gradient(180deg, rgba(212,175,55,0.08) 0%, rgba(212,175,55,0.03) 100%);
@@ -236,17 +199,11 @@ input, select, textarea, button {
   color: rgba(250, 246, 238, 0.3);
 }
 
-/* ── Preloader Spinner ────────────────────────────────────────────── */
-@keyframes spin-gold {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
 /* ── Flower Shower Petals ─────────────────────────────────────────── */
 .flower-petal {
   position: absolute;
   top: -8vh;
-  will-change: transform, opacity;
+  will-change: transform;
   animation-name: petal-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -254,20 +211,41 @@ input, select, textarea, button {
 
 @keyframes petal-fall {
   0% {
-    transform: translate3d(0, -8vh, 0) rotate(0deg) rotateX(0deg);
+    transform: translate3d(0, -8vh, 0) rotate(0deg) scaleX(1);
     opacity: 0;
   }
   10% {
     opacity: var(--petal-opacity, 0.58);
   }
   50% {
-    transform: translate3d(var(--sway-x, 24px), 52vh, 0) rotate(var(--rot-mid, 160deg)) rotateX(180deg);
+    transform: translate3d(var(--sway-x, 24px), 52vh, 0) rotate(var(--rot-mid, 160deg)) scaleX(0.65);
   }
   88% {
     opacity: var(--petal-opacity, 0.58);
   }
   100% {
-    transform: translate3d(calc(var(--sway-x, 24px) * -0.55), 112vh, 0) rotate(var(--rot-end, 340deg)) rotateX(360deg);
+    transform: translate3d(calc(var(--sway-x, 24px) * -0.55), 112vh, 0) rotate(var(--rot-end, 340deg)) scaleX(1);
+    opacity: 0;
+  }
+}
+
+.flower-burst-petal {
+  position: absolute;
+  margin-left: -7px;
+  margin-top: -8px;
+  animation: petal-burst 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes petal-burst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg);
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--burst-x, 0px), calc(var(--burst-y, 0px) + 56px), 0) scale(1) rotate(var(--burst-rot, 120deg));
     opacity: 0;
   }
 }
