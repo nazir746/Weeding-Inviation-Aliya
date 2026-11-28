@@ -2,7 +2,7 @@
  * Pure SVG Islamic geometric ornamental divider — no image dependency.
  * Renders a gold calligraphic monogram flanked by geometric arabesque lines.
  */
-const OrnamentDivider = ({ monogram = 'N & A' }) => {
+const OrnamentDivider = ({ monogram = 'A & N' }) => {
   return (
     <div className="relative z-20 flex items-center justify-center gap-0 py-6 px-8" aria-hidden="true">
       {/* Left arm */}

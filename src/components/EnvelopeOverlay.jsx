@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { wedding } from '../weddingConfig';
 
 const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
   const [isRevealing, setIsRevealing] = useState(false);
@@ -102,7 +103,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
                 lineHeight: 1.1,
                 marginBottom: '3px',
               }}>
-                Nazir &amp; Aliya
+                {wedding.names}
               </p>
 
               {/* Bottom ornament */}
@@ -173,10 +174,10 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal }) => {
                 <circle cx="48" cy="48" r="40" stroke="url(#sealGold2)" strokeWidth="0.8" strokeDasharray="3 2" fill="none" />
                 {/* Inner circle */}
                 <circle cx="48" cy="48" r="33" stroke="url(#sealGold1)" strokeWidth="1" fill="url(#sealInner)" />
-                {/* Monogram N&A */}
+                {/* Monogram */}
                 <text x="48" y="50" textAnchor="middle" dominantBaseline="middle"
                   fontFamily="Cormorant Garamond, serif" fontStyle="italic"
-                  fontSize="17" fill="url(#sealText)" letterSpacing="2">N &amp; A</text>
+                  fontSize="17" fill="url(#sealText)" letterSpacing="2">{wedding.monogram}</text>
                 {/* 8 small diamonds around ring */}
                 {[0,45,90,135,180,225,270,315].map((angle, i) => {
                   const rad = (angle * Math.PI) / 180;

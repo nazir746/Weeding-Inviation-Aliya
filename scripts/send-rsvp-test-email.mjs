@@ -53,7 +53,7 @@ const html = `
               </tr>
               <tr>
                 <td align="center" style="padding:40px 36px 8px;">
-                  <p style="margin:0;color:#D4AF37;font-size:11px;letter-spacing:6px;text-transform:uppercase;font-family:Arial,Helvetica,sans-serif;">Nazir &amp; Aliya</p>
+                  <p style="margin:0;color:#D4AF37;font-size:11px;letter-spacing:6px;text-transform:uppercase;font-family:Arial,Helvetica,sans-serif;">Aliya &amp; Nazir</p>
                   <h1 style="margin:14px 0 4px;color:#F5E6A3;font-size:28px;font-weight:normal;letter-spacing:1px;">New RSVP Received</h1>
                   <div style="width:64px;height:1px;background:linear-gradient(90deg,transparent,#D4AF37,transparent);margin:16px auto;"></div>
                 </td>
@@ -89,7 +89,7 @@ const html = `
                   <p style="margin:0;color:rgba(253,251,247,0.45);font-size:12px;font-family:Arial,Helvetica,sans-serif;">
                     Received ${new Date(sample.created_at).toLocaleString()} · via the wedding invitation
                   </p>
-                  <p style="margin:10px 0 0;color:rgba(212,175,55,0.5);font-size:10px;letter-spacing:4px;font-family:Arial,Helvetica,sans-serif;">#NAZIRANDALIYA</p>
+                  <p style="margin:10px 0 0;color:rgba(212,175,55,0.5);font-size:10px;letter-spacing:4px;font-family:Arial,Helvetica,sans-serif;">#ALIYAANDNAZIR</p>
                 </td>
               </tr>
             </table>
@@ -102,7 +102,7 @@ const html = `
 
 try {
   const info = await transporter.sendMail({
-    from: `Nazir & Aliya <${user}>`,
+    from: `Aliya & Nazir <${user}>`,
     to,
     subject: `New RSVP: ${sample.name} (${attending ? 'attending' : 'declining'})`,
     html,

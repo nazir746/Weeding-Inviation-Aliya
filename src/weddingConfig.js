@@ -11,8 +11,8 @@ export const wedding = {
   // ── Couple ──
   groom: 'Nazir',
   bride: 'Aliya',
-  names: 'Nazir & Aliya',
-  monogram: 'N&A',
+  names: 'Aliya & Nazir',
+  monogram: 'A & N',
 
   // ── Parents ──
   groomFather: 'Imran Shafi Khanushiya',
@@ -43,7 +43,7 @@ export const wedding = {
   musicUrl: '/shukran_allah_remix.mp3',
 
   // ── Social ──
-  hashtag: '#NazirAndAliya',
+  hashtag: '#AliyaAndNazir',
 
   // ── Schedule ──
   schedule: [

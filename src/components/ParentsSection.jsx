@@ -86,9 +86,9 @@ const ParentsSection = () => (
     {/* Stacked family cards */}
     <div className="flex flex-col gap-4">
       <FamilyBlock
-        side="groom"
-        father={wedding.groomFather}
-        mother={wedding.groomMother}
+        side="bride"
+        father={wedding.brideFather}
+        mother={wedding.brideMother}
         index={0}
       />
 
@@ -101,9 +101,9 @@ const ParentsSection = () => (
       </div>
 
       <FamilyBlock
-        side="bride"
-        father={wedding.brideFather}
-        mother={wedding.brideMother}
+        side="groom"
+        father={wedding.groomFather}
+        mother={wedding.groomMother}
         index={1}
       />
     </div>

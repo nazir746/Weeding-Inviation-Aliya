@@ -10,6 +10,8 @@
 //
 // The EmailJS template should use these variables:
 //   {{from_name}}  {{attendance}}  {{wishes}}  {{created_at}}  {{to_name}}
+import { wedding } from '../weddingConfig';
+
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_khgode4';
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_ytbtgkh';
 const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'Pmu2M5oKU8bLLFS1l';
@@ -41,7 +43,7 @@ export const submitRsvp = async (payload) => {
       TEMPLATE_ID,
       {
         to_email: 'naziraman7@gmail.com',
-        to_name: 'Nazir & Aliya',
+        to_name: wedding.names,
         from_name: payload.name,
         name: payload.name,
         attendance: payload.attendance === 'attending' ? 'InshaAllah attending' : 'Regretfully declining',

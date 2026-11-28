@@ -222,7 +222,7 @@ const InvitationContent = () => (
       </motion.div>
     </section>
 
-    <OrnamentDivider />
+    <OrnamentDivider monogram={wedding.monogram} />
 
     {/* Events & Details */}
     <section className="relative z-20">
@@ -249,7 +249,7 @@ const InvitationContent = () => (
         <GiftSection />
       </div>
 
-      <OrnamentDivider />
+      <OrnamentDivider monogram={wedding.monogram} />
       <RSVPForm />
     </section>
 
