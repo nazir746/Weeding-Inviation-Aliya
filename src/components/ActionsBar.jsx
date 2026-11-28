@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarPlus, MapPin, Share2, MessageCircle, Check, Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { wedding } from '../weddingConfig';
-import { formatOrdinalDatesLine, joinLabels, stripHostPath } from '../lib/events';
+import { ALL_EVENT_IDS, buildInviteUrl, formatOrdinalDatesLine, joinLabels } from '../lib/events';
 
 const toCalendarUTC = (iso, offsetHours = 0) => {
   const d = new Date(new Date(iso).getTime() + offsetHours * 3600 * 1000);
@@ -10,13 +10,15 @@ const toCalendarUTC = (iso, offsetHours = 0) => {
   return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}00Z`;
 };
 
-const getCleanShareUrl = () => {
+const getCleanShareUrl = (selectedEvents) => {
   if (typeof window === 'undefined') return '';
-  const url = new URL(window.location.href);
-  url.pathname = stripHostPath(url.pathname);
-  url.searchParams.delete('guest');
-  url.searchParams.delete('host');
-  return url.toString();
+  return buildInviteUrl({
+    origin: window.location.origin,
+    pathname: window.location.pathname,
+    guestName: '',
+    selectedEventIds: selectedEvents.map((e) => e.id),
+    allEventIds: ALL_EVENT_IDS,
+  });
 };
 
 const ActionBtn = ({ href, onClick, icon: Icon, label, isState }) => {
@@ -110,7 +112,7 @@ const ActionsBar = ({ selectedEvents }) => {
   const shareText = `*Wedding Invitation: ${wedding.names}*\n*Events:* ${eventSummary}\n*Date:* ${formatOrdinalDatesLine(events)}\n*Location:* ${wedding.locationShort}`;
 
   const handleShare = async () => {
-    const shareUrl = getCleanShareUrl();
+    const shareUrl = getCleanShareUrl(events);
     if (navigator.share) {
       try { await navigator.share({ title: wedding.names, text: shareText, url: shareUrl }); }
       catch { /* user cancelled */ }
@@ -123,7 +125,7 @@ const ActionsBar = ({ selectedEvents }) => {
     }
   };
 
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${getCleanShareUrl()}\n\n${shareText}`)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${getCleanShareUrl(events)}\n\n${shareText}`)}`;
 
   return (
     <div className="mb-10">

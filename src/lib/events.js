@@ -1,5 +1,12 @@
 import { wedding } from '../weddingConfig.js';
 
+export {
+  stripHostPath,
+  encodeInviteToken,
+  decodeInviteToken,
+  buildInviteUrl,
+} from './inviteToken.js';
+
 const ORDINAL = (n) => {
   const num = Number(n);
   if (num % 100 >= 11 && num % 100 <= 13) return `${num}th`;
@@ -13,11 +20,6 @@ const ORDINAL = (n) => {
     default:
       return `${num}th`;
   }
-};
-
-export const stripHostPath = (pathname) => {
-  if (typeof pathname !== 'string') return '/';
-  return pathname.replace(/\/aliyahost\/?$/i, '') || '/';
 };
 
 export const ALL_EVENT_IDS = wedding.events.map((e) => e.id);

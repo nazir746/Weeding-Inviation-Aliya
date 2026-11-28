@@ -1,21 +1,17 @@
 import { useState } from 'react';
 import { Copy, Check, MessageCircle, UserPlus, ChevronUp, ChevronDown, Calendar } from 'lucide-react';
 import { wedding } from '../weddingConfig';
-import { ALL_EVENT_IDS, getSelectedEvents, stripHostPath } from '../lib/events';
+import { ALL_EVENT_IDS, getSelectedEvents, buildInviteUrl } from '../lib/events';
 
 const buildGuestInviteUrl = (guestName, selectedEventIds) => {
   if (typeof window === 'undefined') return '';
-  const url = new URL(window.location.origin + stripHostPath(window.location.pathname));
-  const trimmed = guestName.trim();
-  if (trimmed) url.searchParams.set('guest', trimmed);
-  if (
-    Array.isArray(selectedEventIds) &&
-    selectedEventIds.length > 0 &&
-    selectedEventIds.length < ALL_EVENT_IDS.length
-  ) {
-    url.searchParams.set('events', selectedEventIds.join(','));
-  }
-  return url.toString();
+  return buildInviteUrl({
+    origin: window.location.origin,
+    pathname: window.location.pathname,
+    guestName,
+    selectedEventIds,
+    allEventIds: ALL_EVENT_IDS,
+  });
 };
 
 const HostShareBar = ({
