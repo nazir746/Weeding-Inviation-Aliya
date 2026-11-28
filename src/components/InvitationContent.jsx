@@ -9,6 +9,13 @@ import BismillahCalligraphy from './BismillahCalligraphy';
 import ParentsSection from './ParentsSection';
 import { wedding } from '../weddingConfig';
 
+const HERO_EVENTS = [
+  { label: 'Mehndi Ceremony · White House', day: 'Thursday, 3 December', time: '11:00 AM', sub: '2026' },
+  { label: 'Nikkah Ceremony · White House', day: 'Friday, 4 December', time: 'After Isha', sub: '2026' },
+  { label: 'Rukhsati · White House', day: 'Saturday, 5 December', time: 'After Isha', sub: '2026' },
+  { label: 'Walima Reception · Aman House', day: 'Sunday, 6 December', time: '10:00 AM', sub: '2026' },
+];
+
 const InvitationContent = ({ guestOverride }) => {
   const displayGuest = (guestOverride ?? wedding.guest)?.trim() || null;
 
@@ -116,79 +123,46 @@ const InvitationContent = ({ guestOverride }) => {
             background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.5), transparent)',
           }} />
 
-          {/* Tea Party & Friends Meetup row */}
-          <div className="flex items-center justify-between px-6 py-5"
-            style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
-            <div className="text-left">
-              <span className="text-[8px] uppercase tracking-[0.35em] font-sans block mb-1"
-                style={{ color: 'rgba(212,175,55,0.45)' }}>Tea Party &amp; Friends Meetup · At Home</span>
-              <span className="font-serif block"
-                style={{
-                  fontFamily: '"Cormorant Garamond", serif',
-                  fontSize: '1.65rem',
-                  fontWeight: 300,
-                  background: 'linear-gradient(135deg, #F5E6A3, #D4AF37, #F0D060)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}>
-                Friday, 4 December
-              </span>
+          {HERO_EVENTS.map((evt, idx) => (
+            <div
+              key={evt.day}
+              className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5"
+              style={{
+                borderBottom: idx < HERO_EVENTS.length - 1 ? '1px solid rgba(212,175,55,0.08)' : 'none',
+              }}
+            >
+              <div className="text-left min-w-0">
+                <span
+                  className="text-[8px] uppercase tracking-[0.3em] font-sans block mb-1"
+                  style={{ color: 'rgba(212,175,55,0.45)' }}
+                >
+                  {evt.label}
+                </span>
+                <span
+                  className="font-serif block"
+                  style={{
+                    fontFamily: '"Cormorant Garamond", serif',
+                    fontSize: '1.5rem',
+                    fontWeight: 300,
+                    background: 'linear-gradient(135deg, #F5E6A3, #D4AF37, #F0D060)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text',
+                  }}
+                >
+                  {evt.day}
+                </span>
+              </div>
+              <div className="text-right flex-shrink-0 ml-4">
+                <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>
+                  {evt.time}
+                </span>
+                <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>
+                  {evt.sub}
+                </span>
+              </div>
             </div>
-            <div className="text-right flex-shrink-0 ml-4">
-              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>After Isha</span>
-              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>8:30 PM · 2026</span>
-            </div>
-          </div>
-
-          {/* Nikkah row */}
-          <div className="flex items-center justify-between px-6 py-5"
-            style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
-            <div className="text-left">
-              <span className="text-[8px] uppercase tracking-[0.35em] font-sans block mb-1"
-                style={{ color: 'rgba(212,175,55,0.45)' }}>Nikkah Ceremony</span>
-              <span className="font-serif block"
-                style={{
-                  fontFamily: '"Cormorant Garamond", serif',
-                  fontSize: '1.65rem',
-                  fontWeight: 300,
-                  background: 'linear-gradient(135deg, #F5E6A3, #D4AF37, #F0D060)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}>
-                Saturday, 5 December
-              </span>
-            </div>
-            <div className="text-right flex-shrink-0 ml-4">
-              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>After Dhur</span>
-              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>1:30 PM · 2026</span>
-            </div>
-          </div>
-
-          {/* Walima row */}
-          <div className="flex items-center justify-between px-6 py-5">
-            <div className="text-left">
-              <span className="text-[8px] uppercase tracking-[0.35em] font-sans block mb-1"
-                style={{ color: 'rgba(212,175,55,0.45)' }}>Walima Reception</span>
-              <span className="font-serif block"
-                style={{
-                  fontFamily: '"Cormorant Garamond", serif',
-                  fontSize: '1.65rem',
-                  fontWeight: 300,
-                  background: 'linear-gradient(135deg, #F5E6A3, #D4AF37, #F0D060)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}>
-                Sunday, 6 December
-              </span>
-            </div>
-            <div className="text-right flex-shrink-0 ml-4">
-              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>10:00 AM</span>
-              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>2026</span>
-            </div>
-          </div>
+          ))}
 
           {/* Bottom shimmer bar */}
           <div style={{
@@ -200,7 +174,11 @@ const InvitationContent = ({ guestOverride }) => {
         <div className="w-32 h-px mx-auto mb-8"
           style={{ background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent)' }} />
 
-        <Countdown targetDate={wedding.dateISO} walimahDate={wedding.walimahDateISO} />
+        <Countdown
+          targetDate={wedding.dateISO}
+          rukhsatiDate={wedding.rukhsatiDateISO}
+          walimahDate={wedding.walimahDateISO}
+        />
       </motion.div>
     </section>
 

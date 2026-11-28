@@ -21,7 +21,7 @@ const CountdownBox = ({ value, label }) => (
   </div>
 );
 
-const computeCountdown = (targetDate, walimahDate) => {
+const computeCountdown = (targetDate, rukhsatiDate, walimahDate) => {
   const now = Date.now();
   const nikkahMs = new Date(targetDate).getTime();
   const distance = nikkahMs - now;
@@ -38,11 +38,15 @@ const computeCountdown = (targetDate, walimahDate) => {
     };
   }
 
-  const walimahStartMs = walimahDate ? new Date(walimahDate).getTime() : nikkahMs + 73800000;
+  const rukhsatiStartMs = rukhsatiDate ? new Date(rukhsatiDate).getTime() : nikkahMs + 24 * 3600 * 1000;
+  const walimahStartMs = walimahDate ? new Date(walimahDate).getTime() : rukhsatiStartMs + 13.5 * 3600 * 1000;
   const walimahEndMs = walimahStartMs + 8 * 3600 * 1000;
 
-  if (now < walimahStartMs) {
+  if (now < rukhsatiStartMs) {
     return { phase: 'nikkah', timeLeft: null };
+  }
+  if (now < walimahStartMs) {
+    return { phase: 'rukhsati', timeLeft: null };
   }
   if (now <= walimahEndMs) {
     return { phase: 'walima', timeLeft: null };
@@ -52,19 +56,22 @@ const computeCountdown = (targetDate, walimahDate) => {
 
 const PHASE_MESSAGES = {
   nikkah: 'Alhamdulillah — Nikkah celebrations are underway!',
+  rukhsati: 'Alhamdulillah — Rukhsati celebrations & blessings today!',
   walima: 'Alhamdulillah — Walima Reception today at 10:00 AM!',
   completed: 'Alhamdulillah — Thank you for blessing our union!',
 };
 
-const Countdown = ({ targetDate, walimahDate }) => {
-  const [state, setState] = useState(() => computeCountdown(targetDate, walimahDate));
+const Countdown = ({ targetDate, rukhsatiDate, walimahDate }) => {
+  const [state, setState] = useState(() =>
+    computeCountdown(targetDate, rukhsatiDate, walimahDate)
+  );
 
   useEffect(() => {
     const t = setInterval(() => {
-      setState(computeCountdown(targetDate, walimahDate));
+      setState(computeCountdown(targetDate, rukhsatiDate, walimahDate));
     }, 1000);
     return () => clearInterval(t);
-  }, [targetDate, walimahDate]);
+  }, [targetDate, rukhsatiDate, walimahDate]);
 
   const { timeLeft, phase } = state;
 

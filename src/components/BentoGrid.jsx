@@ -38,14 +38,14 @@ const SectionLabel = ({ icon: Icon, text }) => (
 );
 
 const BentoGrid = () => {
-  const [addressCopied, setAddressCopied] = useState(false);
+  const [copiedVenueId, setCopiedVenueId] = useState(null);
 
-  const handleCopyAddress = async (e) => {
+  const handleCopyAddress = async (e, venueItem) => {
     e.stopPropagation();
     try {
-      await navigator.clipboard.writeText(`${wedding.venue}, ${wedding.address}`);
-      setAddressCopied(true);
-      setTimeout(() => setAddressCopied(false), 2200);
+      await navigator.clipboard.writeText(`${venueItem.name}, ${venueItem.address}`);
+      setCopiedVenueId(venueItem.id);
+      setTimeout(() => setCopiedVenueId((prev) => (prev === venueItem.id ? null : prev)), 2200);
     } catch {
       /* ignore */
     }
@@ -54,7 +54,7 @@ const BentoGrid = () => {
   return (
     <div className="flex flex-col gap-4 w-full mb-10">
 
-      {/* Three-Day Schedule */}
+      {/* Four-Day Schedule */}
       <BentoCard>
         <SectionLabel icon={Calendar} text="Celebration Events" />
         <div className="space-y-0">
@@ -102,69 +102,74 @@ const BentoGrid = () => {
         </div>
       </BentoCard>
 
-      {/* Location */}
-      <BentoCard noPadding delay={0.05}>
-        <div className="p-4 sm:p-6 pb-4">
-          <SectionLabel icon={MapPin} text="Venue" />
-          <p className="font-serif text-2xl mb-1" style={{ color: '#FAF6EE' }}>{wedding.venue}</p>
-          <p className="text-sm font-sans mb-3 leading-relaxed" style={{ color: 'rgba(250,246,238,0.55)' }}>
-            {wedding.address}
-          </p>
-          <button
-            type="button"
-            onClick={handleCopyAddress}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-sans transition-colors border"
-            style={{
-              background: addressCopied ? 'rgba(16,185,129,0.12)' : 'rgba(212,175,55,0.06)',
-              borderColor: addressCopied ? 'rgba(110,231,183,0.4)' : 'rgba(212,175,55,0.2)',
-              color: addressCopied ? '#6EE7B7' : 'rgba(212,175,55,0.82)',
-            }}
-          >
-            {addressCopied ? <Check size={12} /> : <Copy size={12} />}
-            <span>{addressCopied ? 'Address Copied' : 'Copy Address'}</span>
-          </button>
-        </div>
+      {/* Venues: White House (3–5 Dec) & Aman House (6 Dec Walima) */}
+      {wedding.venues.map((v, idx) => {
+        const isCopied = copiedVenueId === v.id;
+        return (
+          <BentoCard key={v.id} noPadding delay={0.05 * (idx + 1)}>
+            <div className="p-4 sm:p-6 pb-4">
+              <SectionLabel icon={MapPin} text={`Venue · ${v.badge}`} />
+              <p className="font-serif text-2xl mb-1" style={{ color: '#FAF6EE' }}>{v.name}</p>
+              <p className="text-sm font-sans mb-3 leading-relaxed" style={{ color: 'rgba(250,246,238,0.55)' }}>
+                {v.address}
+              </p>
+              <button
+                type="button"
+                onClick={(e) => handleCopyAddress(e, v)}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-sans transition-colors border"
+                style={{
+                  background: isCopied ? 'rgba(16,185,129,0.12)' : 'rgba(212,175,55,0.06)',
+                  borderColor: isCopied ? 'rgba(110,231,183,0.4)' : 'rgba(212,175,55,0.2)',
+                  color: isCopied ? '#6EE7B7' : 'rgba(212,175,55,0.82)',
+                }}
+              >
+                {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                <span>{isCopied ? 'Address Copied' : 'Copy Address'}</span>
+              </button>
+            </div>
 
-        <div className="px-4 sm:px-6">
-          <div
-            className="w-full h-44 relative overflow-hidden rounded-2xl"
-            style={{ border: '1px solid rgba(212,175,55,0.2)' }}
-          >
-            <iframe
-              title="Venue location map"
-              src={wedding.mapsEmbedUrl}
-              className="w-full h-full border-0 transition-all duration-700"
-              style={{ filter: 'none' }}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-            <div className="absolute inset-0 pointer-events-none"
-              style={{ boxShadow: 'inset 0 0 24px rgba(7,7,7,0.35)' }} />
-          </div>
-        </div>
+            <div className="px-4 sm:px-6">
+              <div
+                className="w-full h-44 relative overflow-hidden rounded-2xl"
+                style={{ border: '1px solid rgba(212,175,55,0.2)' }}
+              >
+                <iframe
+                  title={`${v.name} location map`}
+                  src={v.mapsEmbedUrl}
+                  className="w-full h-full border-0 transition-all duration-700"
+                  style={{ filter: 'none' }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+                <div className="absolute inset-0 pointer-events-none"
+                  style={{ boxShadow: 'inset 0 0 24px rgba(7,7,7,0.35)' }} />
+              </div>
+            </div>
 
-        <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <motion.a
-            href={wedding.mapsDirectionsUrl}
-            target="_blank" rel="noopener noreferrer"
-            whileHover={{ x: 3 }}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border text-[10px] uppercase tracking-widest font-sans transition-colors"
-            style={{
-              color: 'rgba(212,175,55,0.85)',
-              background: 'rgba(212,175,55,0.06)',
-              borderColor: 'rgba(212,175,55,0.2)',
-            }}
-          >
-            <ExternalLink size={12} />
-            Get Directions
-          </motion.a>
-          <div className="text-[9px] font-sans uppercase tracking-wider text-right"
-            style={{ color: 'rgba(212,175,55,0.48)' }}>
-            {wedding.locationShort}
-          </div>
-        </div>
-      </BentoCard>
+            <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+              <motion.a
+                href={v.mapsDirectionsUrl}
+                target="_blank" rel="noopener noreferrer"
+                whileHover={{ x: 3 }}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border text-[10px] uppercase tracking-widest font-sans transition-colors"
+                style={{
+                  color: 'rgba(212,175,55,0.85)',
+                  background: 'rgba(212,175,55,0.06)',
+                  borderColor: 'rgba(212,175,55,0.2)',
+                }}
+              >
+                <ExternalLink size={12} />
+                Get Directions
+              </motion.a>
+              <div className="text-[9px] font-sans uppercase tracking-wider text-right"
+                style={{ color: 'rgba(212,175,55,0.48)' }}>
+                {wedding.locationShort}
+              </div>
+            </div>
+          </BentoCard>
+        );
+      })}
     </div>
   );
 };

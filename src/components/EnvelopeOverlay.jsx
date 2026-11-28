@@ -138,7 +138,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride }) 
               </div>
 
               <p style={{ color: 'rgba(50,35,5,0.45)', fontSize: '6px', letterSpacing: '0.25em', textTransform: 'uppercase', fontFamily: 'Inter, sans-serif', marginTop: '3px' }}>
-                4, 5 &amp; 6 December 2026
+                3, 4, 5 &amp; 6 December 2026
               </p>
             </div>
           </motion.div>

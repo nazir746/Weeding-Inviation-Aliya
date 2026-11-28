@@ -48,53 +48,74 @@ const ActionBtn = ({ href, onClick, icon: Icon, label, isState }) => {
 const ActionsBar = () => {
   const [copied, setCopied] = useState(false);
 
-  const meetupStart = toCalendarUTC(wedding.meetupDateISO);
-  const meetupEnd = toCalendarUTC(wedding.meetupDateISO, wedding.meetupDurationHours);
+  const mehndiStart = toCalendarUTC(wedding.mehndiDateISO);
+  const mehndiEnd = toCalendarUTC(wedding.mehndiDateISO, wedding.mehndiDurationHours);
   const nikkahStart = toCalendarUTC(wedding.nikkahDateISO);
   const nikkahEnd = toCalendarUTC(wedding.nikkahDateISO, wedding.durationHours);
+  const rukhsatiStart = toCalendarUTC(wedding.rukhsatiDateISO);
+  const rukhsatiEnd = toCalendarUTC(wedding.rukhsatiDateISO, wedding.rukhsatiDurationHours);
   const walimahStart = toCalendarUTC(wedding.walimahDateISO);
   const walimahEnd = toCalendarUTC(wedding.walimahDateISO, wedding.walimahDurationHours);
 
   const title = encodeURIComponent(`${wedding.names} — Wedding Celebration`);
   const details = encodeURIComponent(
-    `Join us to celebrate the wedding of ${wedding.names}.\nTea Party & Friends Meetup: Fri 4 Dec (After Isha · 8:30 PM, At Home)\nNikkah: Sat 5 Dec (After Dhur · 1:30 PM)\nWalima: Sun 6 Dec (10:00 AM)\n${wedding.hashtag}`
+    `Join us to celebrate the wedding of ${wedding.names}.\nMehndi: Thu 3 Dec (11:00 AM · White House)\nNikkah: Fri 4 Dec (After Isha · White House)\nRukhsati: Sat 5 Dec (After Isha · White House)\nWalima: Sun 6 Dec (10:00 AM · Aman House)\n${wedding.hashtag}`
   );
-  const location = encodeURIComponent(`${wedding.venue}, ${wedding.address}`);
+  const location = encodeURIComponent(wedding.address);
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${nikkahStart}/${nikkahEnd}&details=${details}&location=${location}`;
 
   const handleDownloadIcs = () => {
     const dtStamp = toCalendarUTC(wedding.nikkahDateISO);
+    const events = [
+      {
+        uid: 'mehndi-20261203@aliya-and-nazir',
+        summary: `${wedding.names} — Mehndi Ceremony`,
+        start: mehndiStart,
+        end: mehndiEnd,
+        location: wedding.address,
+        description: `Mehndi Ceremony (11:00 AM · White House) · ${wedding.hashtag}`,
+      },
+      {
+        uid: 'nikkah-20261204@aliya-and-nazir',
+        summary: `${wedding.names} — Nikkah Ceremony`,
+        start: nikkahStart,
+        end: nikkahEnd,
+        location: wedding.address,
+        description: `Nikkah Ceremony (After Isha · White House) · ${wedding.hashtag}`,
+      },
+      {
+        uid: 'rukhsati-20261205@aliya-and-nazir',
+        summary: `${wedding.names} — Rukhsati`,
+        start: rukhsatiStart,
+        end: rukhsatiEnd,
+        location: wedding.address,
+        description: `Rukhsati (After Isha · White House) · ${wedding.hashtag}`,
+      },
+      {
+        uid: 'walima-20261206@aliya-and-nazir',
+        summary: `${wedding.names} — Walima Reception`,
+        start: walimahStart,
+        end: walimahEnd,
+        location: wedding.walimahAddress,
+        description: `Walima Reception (10:00 AM · Aman House) · ${wedding.hashtag}`,
+      },
+    ];
+
     const content = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       `PRODID:-//${wedding.names}//Wedding Invitation//EN`,
-      'BEGIN:VEVENT',
-      'UID:meetup-20261204@aliya-and-nazir',
-      `DTSTAMP:${dtStamp}`,
-      `SUMMARY:${wedding.names} — Tea Party & Friends Meetup`,
-      `DTSTART:${meetupStart}`,
-      `DTEND:${meetupEnd}`,
-      `LOCATION:${wedding.venue}, ${wedding.address}`,
-      `DESCRIPTION:Tea Party & Friends Meetup (After Isha · 8:30 PM) · ${wedding.hashtag}`,
-      'END:VEVENT',
-      'BEGIN:VEVENT',
-      'UID:nikkah-20261205@aliya-and-nazir',
-      `DTSTAMP:${dtStamp}`,
-      `SUMMARY:${wedding.names} — Nikkah Ceremony`,
-      `DTSTART:${nikkahStart}`,
-      `DTEND:${nikkahEnd}`,
-      `LOCATION:${wedding.venue}, ${wedding.address}`,
-      `DESCRIPTION:Nikkah Ceremony (After Dhur · 1:30 PM) · ${wedding.hashtag}`,
-      'END:VEVENT',
-      'BEGIN:VEVENT',
-      'UID:walima-20261206@aliya-and-nazir',
-      `DTSTAMP:${dtStamp}`,
-      `SUMMARY:${wedding.names} — Walima Reception`,
-      `DTSTART:${walimahStart}`,
-      `DTEND:${walimahEnd}`,
-      `LOCATION:${wedding.venue}, ${wedding.address}`,
-      `DESCRIPTION:Walima Reception (10:00 AM) · ${wedding.hashtag}`,
-      'END:VEVENT',
+      ...events.flatMap((ev) => [
+        'BEGIN:VEVENT',
+        `UID:${ev.uid}`,
+        `DTSTAMP:${dtStamp}`,
+        `SUMMARY:${ev.summary}`,
+        `DTSTART:${ev.start}`,
+        `DTEND:${ev.end}`,
+        `LOCATION:${ev.location}`,
+        `DESCRIPTION:${ev.description}`,
+        'END:VEVENT',
+      ]),
       'END:VCALENDAR',
     ].join('\r\n');
 

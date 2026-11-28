@@ -5,11 +5,18 @@ import { submitRsvp } from '../lib/email';
 import { wedding } from '../weddingConfig';
 
 const STORAGE_KEY = 'wedding-rsvp';
-const EVENT_OPTIONS = ['All Events', 'Nikkah & Walima', 'Nikkah Only', 'Walima Only'];
+const EVENT_OPTIONS = [
+  'All Events',
+  'Mehndi, Nikkah & Rukhsati',
+  'Nikkah & Walima',
+  'Mehndi Only',
+  'Nikkah Only',
+  'Walima Only',
+];
 const GUEST_OPTIONS = [1, 2, 3, 4, 5, 6];
 
 const normalizeEvent = (val) => {
-  if (val === 'Both Events') return 'Nikkah & Walima';
+  if (val === 'Both Events') return 'All Events';
   return EVENT_OPTIONS.includes(val) ? val : 'All Events';
 };
 
