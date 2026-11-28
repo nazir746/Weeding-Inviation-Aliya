@@ -8,6 +8,7 @@ import ContactSection from './ContactSection';
 import GiftSection from './GiftSection';
 import BismillahCalligraphy from './BismillahCalligraphy';
 import ParentsSection from './ParentsSection';
+import RoyalHeroFrame from './RoyalHeroFrame';
 import { wedding } from '../weddingConfig';
 import { getSelectedEvents } from '../lib/events';
 
@@ -19,7 +20,7 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
   return (
   <>
     {/* ── HERO ── */}
-    <section className="relative pt-12 pb-16 px-3 sm:px-6 flex flex-col items-center text-center overflow-hidden">
+    <section className="relative pt-14 pb-16 px-3 sm:px-6 flex flex-col items-center text-center overflow-hidden">
 
       {/* Top radial glow — no grey overlay */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[480px] h-[420px] pointer-events-none"
@@ -28,22 +29,8 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
           zIndex: 0,
         }} />
 
-      {/* Decorative corner filigree — top left */}
-      <svg className="absolute top-4 left-4 opacity-20 z-0" width="60" height="60" viewBox="0 0 60 60" fill="none">
-        <path d="M2 2 Q30 2 58 2 Q58 30 58 58" stroke="url(#cg1)" strokeWidth="0.8" fill="none"/>
-        <circle cx="2" cy="2" r="2.5" fill="rgba(212,175,55,0.5)"/>
-        <circle cx="30" cy="2" r="1.2" fill="rgba(212,175,55,0.3)"/>
-        <circle cx="58" cy="30" r="1.2" fill="rgba(212,175,55,0.3)"/>
-        <defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D4AF37" stopOpacity="0.8"/><stop offset="1" stopColor="#D4AF37" stopOpacity="0"/></linearGradient></defs>
-      </svg>
-      {/* Decorative corner filigree — top right */}
-      <svg className="absolute top-4 right-4 opacity-20 z-0" width="60" height="60" viewBox="0 0 60 60" fill="none">
-        <path d="M58 2 Q30 2 2 2 Q2 30 2 58" stroke="url(#cg2)" strokeWidth="0.8" fill="none"/>
-        <circle cx="58" cy="2" r="2.5" fill="rgba(212,175,55,0.5)"/>
-        <circle cx="30" cy="2" r="1.2" fill="rgba(212,175,55,0.3)"/>
-        <circle cx="2" cy="30" r="1.2" fill="rgba(212,175,55,0.3)"/>
-        <defs><linearGradient id="cg2" x1="1" y1="0" x2="0" y2="1"><stop stopColor="#D4AF37" stopOpacity="0.8"/><stop offset="1" stopColor="#D4AF37" stopOpacity="0"/></linearGradient></defs>
-      </svg>
+      {/* Islamic Mihrab Arch & Hanging Gold Lanterns */}
+      <RoyalHeroFrame />
 
       {/* Bismillah Calligraphy */}
       <BismillahCalligraphy />
@@ -61,15 +48,15 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
         initial={{ y: 8, opacity: 1 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.22, ease: 'easeOut' }}
-        className="relative z-20 flex flex-col items-center"
+        className="relative z-20 flex flex-col items-center w-full"
       >
         {/* Tag line */}
-        <div className="flex items-center gap-3 mb-5">
-          <div className="h-px w-8" style={{ background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.6))' }} />
-          <span className="text-[9px] uppercase tracking-[0.4em] font-sans" style={{ color: 'rgba(212,175,55,0.65)' }}>
+        <div className="flex items-center justify-center gap-2 sm:gap-3 mb-5">
+          <div className="h-px w-5 sm:w-8" style={{ background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.6))' }} />
+          <span className="text-[8.5px] sm:text-[9px] uppercase tracking-[0.22em] sm:tracking-[0.38em] font-sans whitespace-nowrap" style={{ color: 'rgba(212,175,55,0.65)' }}>
             Together with their families
           </span>
-          <div className="h-px w-8" style={{ background: 'linear-gradient(-90deg, transparent, rgba(212,175,55,0.6))' }} />
+          <div className="h-px w-5 sm:w-8" style={{ background: 'linear-gradient(-90deg, transparent, rgba(212,175,55,0.6))' }} />
         </div>
 
         {/* Guest greeting */}
@@ -106,7 +93,7 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
         {/* Premium Date card */}
         <motion.div
           whileHover={{ scale: 1.015, y: -2 }}
-          className="my-6 relative overflow-hidden w-full"
+          className="my-6 relative overflow-hidden w-full max-w-md"
           style={{
             background: 'linear-gradient(160deg, rgba(24,18,6,0.95) 0%, rgba(14,10,3,0.98) 100%)',
             border: '1px solid rgba(212,175,55,0.22)',
@@ -123,24 +110,25 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
           {selectedEvents.map((ev, idx) => (
             <div
               key={ev.id}
-              className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5"
+              className="flex items-center justify-between gap-2.5 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5"
               style={{
                 borderBottom: idx < selectedEvents.length - 1 ? '1px solid rgba(212,175,55,0.08)' : 'none',
               }}
             >
-              <div className="text-left min-w-0">
+              <div className="text-left min-w-0 flex-1">
                 <span
-                  className="text-[8px] uppercase tracking-[0.3em] font-sans block mb-1"
-                  style={{ color: 'rgba(212,175,55,0.45)' }}
+                  className="text-[8px] uppercase tracking-[0.15em] sm:tracking-[0.32em] font-sans block mb-1 whitespace-nowrap"
+                  style={{ color: 'rgba(212,175,55,0.48)' }}
                 >
                   {ev.title} · {ev.venueShort}
                 </span>
                 <span
-                  className="font-serif block"
+                  className="font-serif block whitespace-nowrap"
                   style={{
                     fontFamily: '"Cormorant Garamond", serif',
-                    fontSize: '1.5rem',
+                    fontSize: 'clamp(1.06rem, 4.7vw, 1.65rem)',
                     fontWeight: 300,
+                    lineHeight: 1.2,
                     background: 'linear-gradient(135deg, #F5E6A3, #D4AF37, #F0D060)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
@@ -150,11 +138,11 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
                   {ev.dayLabel}
                 </span>
               </div>
-              <div className="text-right flex-shrink-0 ml-4">
-                <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>
+              <div className="text-right flex-shrink-0">
+                <span className="text-[10px] sm:text-[11px] font-sans block font-medium whitespace-nowrap" style={{ color: 'rgba(212,175,55,0.78)' }}>
                   {ev.time}
                 </span>
-                <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>
+                <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider whitespace-nowrap" style={{ color: 'rgba(212,175,55,0.46)' }}>
                   {ev.year}
                 </span>
               </div>
@@ -263,7 +251,14 @@ const InvitationContent = ({ guestOverride, eventIds }) => {
       <p className="text-[9px] uppercase tracking-[0.45em] font-sans" style={{ color: 'rgba(212,175,55,0.35)' }}>
         Made with Love · 2026
       </p>
-      <p className="text-[9px] uppercase tracking-[0.35em] font-sans mt-1.5" style={{ color: 'rgba(212,175,55,0.22)' }}>
+      <a
+        href={wedding.contactPhoneHref}
+        className="inline-flex items-center justify-center min-h-[44px] px-4 text-[10px] uppercase tracking-[0.3em] font-sans mt-1 transition-colors"
+        style={{ color: 'rgba(212,175,55,0.55)' }}
+      >
+        Contact: {wedding.contactPhone}
+      </a>
+      <p className="text-[9px] uppercase tracking-[0.35em] font-sans mt-0.5" style={{ color: 'rgba(212,175,55,0.22)' }}>
         {wedding.hashtag}
       </p>
     </footer>

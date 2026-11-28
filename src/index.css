@@ -250,6 +250,16 @@ input, select, textarea, button {
   }
 }
 
+/* ── Hanging Gold Lantern Gentle Sway ─────────────────────────────── */
+.lantern-sway {
+  animation: lantern-sway 5.6s ease-in-out infinite alternate;
+}
+
+@keyframes lantern-sway {
+  0%   { transform: rotate(-1.6deg); }
+  100% { transform: rotate(1.6deg); }
+}
+
 /* ── Reduced Motion ───────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .flower-shower {

@@ -43,7 +43,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride, ev
         initial={{ scale: 0.98, opacity: 1 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="relative z-10 flex flex-col items-center"
+        className={`relative z-10 flex flex-col items-center ${wedding.isHostMode ? 'pt-44 sm:pt-36' : ''}`}
       >
 
         {displayGuest && (

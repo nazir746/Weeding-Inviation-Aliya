@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Check, MessageCircle, UserPlus, ChevronUp, ChevronDown, Calendar } from 'lucide-react';
+import { Copy, Check, MessageCircle, UserPlus, ChevronUp, ChevronDown, Calendar, X } from 'lucide-react';
 import { wedding } from '../weddingConfig';
 import { ALL_EVENT_IDS, getSelectedEvents, buildInviteUrl } from '../lib/events';
 
@@ -111,18 +111,30 @@ const HostShareBar = ({
 
         {/* Guest Name + Copy + Send */}
         <div className="flex gap-2">
-          <input
-            type="text"
-            value={guestName}
-            onChange={(e) => onChangeGuest(e.target.value)}
-            placeholder="Enter guest name"
-            aria-label="Guest name for personalized invite"
-            className="flex-1 min-w-0 rounded-xl px-3 py-2 text-sm font-sans text-cream placeholder:text-cream/35 focus:outline-none"
-            style={{
-              background: 'rgba(212, 175, 55, 0.06)',
-              border: '1px solid rgba(212, 175, 55, 0.25)',
-            }}
-          />
+          <div className="relative flex-1 min-w-0">
+            <input
+              type="text"
+              value={guestName}
+              onChange={(e) => onChangeGuest(e.target.value)}
+              placeholder="Enter guest name"
+              aria-label="Guest name for personalized invite"
+              className="w-full rounded-xl pl-3 pr-7 py-2 text-sm font-sans text-cream placeholder:text-cream/35 focus:outline-none"
+              style={{
+                background: 'rgba(212, 175, 55, 0.06)',
+                border: '1px solid rgba(212, 175, 55, 0.25)',
+              }}
+            />
+            {guestName && (
+              <button
+                type="button"
+                onClick={() => onChangeGuest('')}
+                aria-label="Clear guest name"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-gold/50 hover:text-gold p-0.5"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={handleCopy}
