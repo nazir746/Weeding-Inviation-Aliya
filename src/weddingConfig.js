@@ -6,7 +6,88 @@ const searchParams =
   typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
 
 const guestParam = searchParams?.get('guest')?.trim() || null;
+const eventsParamRaw = searchParams?.get('events')?.trim() || null;
 const isHostMode = searchParams?.has('host') ?? false;
+
+const EVENTS = [
+  {
+    id: 'mehndi',
+    shortLabel: 'Mehndi',
+    title: 'Mehndi Ceremony',
+    dayLabel: 'Thursday, 3 December',
+    shortDate: '3 Dec',
+    dayNum: '3',
+    monthShort: 'Dec',
+    time: '11:00 AM',
+    year: '2026',
+    dateISO: '2026-12-03T11:00:00+05:30',
+    durationHours: 4,
+    venueId: 'aliya-home',
+    venueShort: 'White House',
+    desc: 'Henna & celebrations · White House',
+  },
+  {
+    id: 'nikkah',
+    shortLabel: 'Nikkah',
+    title: 'Nikkah Ceremony',
+    dayLabel: 'Friday, 4 December',
+    shortDate: '4 Dec',
+    dayNum: '4',
+    monthShort: 'Dec',
+    time: 'After Isha',
+    year: '2026',
+    dateISO: '2026-12-04T20:30:00+05:30',
+    durationHours: 4,
+    venueId: 'aliya-home',
+    venueShort: 'White House',
+    desc: 'The sacred union · White House',
+  },
+  {
+    id: 'rukhsati',
+    shortLabel: 'Rukhsati',
+    title: 'Rukhsati',
+    dayLabel: 'Saturday, 5 December',
+    shortDate: '5 Dec',
+    dayNum: '5',
+    monthShort: 'Dec',
+    time: 'After Isha',
+    year: '2026',
+    dateISO: '2026-12-05T20:30:00+05:30',
+    durationHours: 3,
+    venueId: 'aliya-home',
+    venueShort: 'White House',
+    desc: 'Warm farewell & blessings · White House',
+  },
+  {
+    id: 'walima',
+    shortLabel: 'Walima',
+    title: 'Walima Reception',
+    dayLabel: 'Sunday, 6 December',
+    shortDate: '6 Dec',
+    dayNum: '6',
+    monthShort: 'Dec',
+    time: '10:00 AM',
+    year: '2026',
+    dateISO: '2026-12-06T10:00:00+05:30',
+    durationHours: 4,
+    venueId: 'walima-home',
+    venueShort: 'Aman House',
+    desc: 'Festive feast & celebrations · Aman House',
+  },
+];
+
+const parseInitialEventIds = (raw) => {
+  const all = EVENTS.map((e) => e.id);
+  if (!raw) return all;
+  const req = new Set(
+    raw
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const filtered = all.filter((id) => req.has(id));
+  return filtered.length > 0 ? filtered : all;
+};
 
 export const wedding = {
   // ── Couple ──
@@ -37,7 +118,6 @@ export const wedding = {
   walimahDurationHours: 4,
 
   // ── Venues ──
-  // Primary venue (Aliya's family home for Mehndi, Nikkah & Rukhsati)
   venue: 'White House',
   locationShort: 'Himmatnagar, Gujarat',
   address: 'White House, Near Ilol Police Station, Ilol, Himmatnagar, Sabarkantha, Gujarat',
@@ -47,7 +127,6 @@ export const wedding = {
   mapsDirectionsUrl:
     'https://www.google.com/maps/dir/?api=1&destination=23.6459004,72.9022999',
 
-  // Walima venue (Aman House, Ilol Talav)
   walimahVenue: 'Aman House (At Home)',
   walimahAddress:
     'Aman House, Opposite Ammar Bin Yasin Masjid, Ilol Talav, Himmatnagar, Sabarkantha, Gujarat',
@@ -82,13 +161,16 @@ export const wedding = {
   // ── Social ──
   hashtag: '#AliyaAndNazir',
 
-  // ── Schedule ──
-  schedule: [
-    { date: '3 Dec', time: '11:00 AM', event: 'Mehndi Ceremony', desc: 'Henna & celebrations · White House' },
-    { date: '4 Dec', time: 'After Isha', event: 'Nikkah Ceremony', desc: 'The sacred union · White House' },
-    { date: '5 Dec', time: 'After Isha', event: 'Rukhsati', desc: 'Warm farewell & blessings · White House' },
-    { date: '6 Dec', time: '10:00 AM', event: 'Walima Reception', desc: 'Festive feast & celebrations · Aman House' },
-  ],
+  // ── Schedule & Canonical Events ──
+  events: EVENTS,
+  schedule: EVENTS.map((ev) => ({
+    id: ev.id,
+    date: ev.shortDate,
+    time: ev.time,
+    event: ev.title,
+    desc: ev.desc,
+  })),
+  selectedEventIds: parseInitialEventIds(eventsParamRaw),
 
   // ── Gallery ──
   gallery: [],

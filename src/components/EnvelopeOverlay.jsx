@@ -1,11 +1,14 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { wedding } from '../weddingConfig';
+import { formatSelectedDatesLine, getSelectedEvents } from '../lib/events';
 
-const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride }) => {
+const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride, eventIds }) => {
   const [isRevealing, setIsRevealing] = useState(false);
   const timerRef = useRef(null);
   const displayGuest = (guestOverride ?? wedding.guest)?.trim() || null;
+  const selectedEvents = getSelectedEvents(eventIds ?? wedding.selectedEventIds);
+  const displayDateLine = formatSelectedDatesLine(selectedEvents);
 
   useEffect(() => {
     return () => {
@@ -138,7 +141,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride }) 
               </div>
 
               <p style={{ color: 'rgba(50,35,5,0.45)', fontSize: '6px', letterSpacing: '0.25em', textTransform: 'uppercase', fontFamily: 'Inter, sans-serif', marginTop: '3px' }}>
-                3, 4, 5 &amp; 6 December 2026
+                {displayDateLine}
               </p>
             </div>
           </motion.div>

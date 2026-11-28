@@ -8,16 +8,12 @@ import GiftSection from './GiftSection';
 import BismillahCalligraphy from './BismillahCalligraphy';
 import ParentsSection from './ParentsSection';
 import { wedding } from '../weddingConfig';
+import { getSelectedEvents } from '../lib/events';
 
-const HERO_EVENTS = [
-  { label: 'Mehndi Ceremony · White House', day: 'Thursday, 3 December', time: '11:00 AM', sub: '2026' },
-  { label: 'Nikkah Ceremony · White House', day: 'Friday, 4 December', time: 'After Isha', sub: '2026' },
-  { label: 'Rukhsati · White House', day: 'Saturday, 5 December', time: 'After Isha', sub: '2026' },
-  { label: 'Walima Reception · Aman House', day: 'Sunday, 6 December', time: '10:00 AM', sub: '2026' },
-];
-
-const InvitationContent = ({ guestOverride }) => {
+const InvitationContent = ({ guestOverride, eventIds }) => {
   const displayGuest = (guestOverride ?? wedding.guest)?.trim() || null;
+  const selectedEvents = getSelectedEvents(eventIds ?? wedding.selectedEventIds);
+  const countdownKey = selectedEvents.map((e) => e.id).join(',');
 
   return (
   <>
@@ -123,12 +119,12 @@ const InvitationContent = ({ guestOverride }) => {
             background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.5), transparent)',
           }} />
 
-          {HERO_EVENTS.map((evt, idx) => (
+          {selectedEvents.map((ev, idx) => (
             <div
-              key={evt.day}
+              key={ev.id}
               className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5"
               style={{
-                borderBottom: idx < HERO_EVENTS.length - 1 ? '1px solid rgba(212,175,55,0.08)' : 'none',
+                borderBottom: idx < selectedEvents.length - 1 ? '1px solid rgba(212,175,55,0.08)' : 'none',
               }}
             >
               <div className="text-left min-w-0">
@@ -136,7 +132,7 @@ const InvitationContent = ({ guestOverride }) => {
                   className="text-[8px] uppercase tracking-[0.3em] font-sans block mb-1"
                   style={{ color: 'rgba(212,175,55,0.45)' }}
                 >
-                  {evt.label}
+                  {ev.title} · {ev.venueShort}
                 </span>
                 <span
                   className="font-serif block"
@@ -150,15 +146,15 @@ const InvitationContent = ({ guestOverride }) => {
                     backgroundClip: 'text',
                   }}
                 >
-                  {evt.day}
+                  {ev.dayLabel}
                 </span>
               </div>
               <div className="text-right flex-shrink-0 ml-4">
                 <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>
-                  {evt.time}
+                  {ev.time}
                 </span>
                 <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>
-                  {evt.sub}
+                  {ev.year}
                 </span>
               </div>
             </div>
@@ -174,11 +170,7 @@ const InvitationContent = ({ guestOverride }) => {
         <div className="w-32 h-px mx-auto mb-8"
           style={{ background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent)' }} />
 
-        <Countdown
-          targetDate={wedding.dateISO}
-          rukhsatiDate={wedding.rukhsatiDateISO}
-          walimahDate={wedding.walimahDateISO}
-        />
+        <Countdown key={countdownKey} selectedEvents={selectedEvents} />
       </motion.div>
     </section>
 
@@ -250,13 +242,13 @@ const InvitationContent = ({ guestOverride }) => {
           </p>
         </motion.div>
 
-        <BentoGrid />
-        <ActionsBar />
+        <BentoGrid selectedEvents={selectedEvents} />
+        <ActionsBar selectedEvents={selectedEvents} />
         <GiftSection />
       </div>
 
       <OrnamentDivider monogram={wedding.monogram} />
-      <RSVPForm />
+      <RSVPForm selectedEvents={selectedEvents} />
     </section>
 
     {/* Footer */}

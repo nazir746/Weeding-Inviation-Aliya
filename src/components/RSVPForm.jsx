@@ -1,24 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Heart, Users, CalendarCheck } from 'lucide-react';
 import { submitRsvp } from '../lib/email';
 import { wedding } from '../weddingConfig';
+import { getRsvpEventOptions } from '../lib/events';
 
 const STORAGE_KEY = 'wedding-rsvp';
-const EVENT_OPTIONS = [
-  'All Events',
-  'Mehndi, Nikkah & Rukhsati',
-  'Nikkah & Walima',
-  'Mehndi Only',
-  'Nikkah Only',
-  'Walima Only',
-];
 const GUEST_OPTIONS = [1, 2, 3, 4, 5, 6];
-
-const normalizeEvent = (val) => {
-  if (val === 'Both Events') return 'All Events';
-  return EVENT_OPTIONS.includes(val) ? val : 'All Events';
-};
 
 const loadSaved = () => {
   try {
@@ -30,14 +18,17 @@ const loadSaved = () => {
   return null;
 };
 
-const RSVPForm = () => {
+const RSVPForm = ({ selectedEvents }) => {
+  const eventOptions = useMemo(() => getRsvpEventOptions(selectedEvents), [selectedEvents]);
+
   const [formData, setFormData] = useState(() => {
     const saved = loadSaved()?.form;
     const guestCount = Number(saved?.guests);
+    const savedEvt = saved?.events === 'Both Events' ? 'All Events' : saved?.events;
     return {
       name: saved?.name || wedding.guest || '',
       attendance: saved?.attendance === 'declining' ? 'declining' : 'attending',
-      events: normalizeEvent(saved?.events),
+      events: eventOptions.includes(savedEvt) ? savedEvt : eventOptions[0],
       guests: GUEST_OPTIONS.includes(guestCount) ? guestCount : 1,
       wishes: saved?.wishes ?? '',
     };
@@ -47,6 +38,11 @@ const RSVPForm = () => {
   // so a plain refresh can't show the thank-you card for an unsent response.
   const [submitted, setSubmitted] = useState(() => !!loadSaved()?.submitted);
   const [error, setError] = useState(null);
+
+  // Keep selected RSVP event valid whenever host/URL event scope changes
+  const activeEventChoice = eventOptions.includes(formData.events)
+    ? formData.events
+    : eventOptions[0];
 
   // Spam protection:
   // - honeypot: a hidden field only bots fill in (humans never see it)
@@ -58,11 +54,14 @@ const RSVPForm = () => {
   useEffect(() => {
     if (startedAtRef.current === null) startedAtRef.current = Date.now();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ form: formData, submitted }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ form: { ...formData, events: activeEventChoice }, submitted })
+      );
     } catch {
       /* ignore storage quota errors */
     }
-  }, [formData, submitted]);
+  }, [formData, activeEventChoice, submitted]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -78,7 +77,10 @@ const RSVPForm = () => {
       return;
     }
 
-    const { error: submitError } = await submitRsvp(formData);
+    const { error: submitError } = await submitRsvp({
+      ...formData,
+      events: activeEventChoice,
+    });
     setIsSubmitting(false);
 
     if (submitError) {
@@ -148,7 +150,7 @@ const RSVPForm = () => {
           </p>
           {attending && (
             <p className="text-[10px] uppercase tracking-[0.25em] font-sans mb-6" style={{ color: 'rgba(212,175,55,0.65)' }}>
-              {formData.events} · {formData.guests} {formData.guests === 1 ? 'Guest' : 'Guests'}
+              {activeEventChoice} · {formData.guests} {formData.guests === 1 ? 'Guest' : 'Guests'}
             </p>
           )}
           {formData.wishes && (
@@ -312,9 +314,9 @@ const RSVPForm = () => {
                   <CalendarCheck size={11} />
                   <span>Events Attending</span>
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {EVENT_OPTIONS.map((evt) => {
-                    const active = formData.events === evt;
+                <div className={`grid gap-2 ${eventOptions.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                  {eventOptions.map((evt) => {
+                    const active = activeEventChoice === evt;
                     return (
                       <button
                         key={evt}

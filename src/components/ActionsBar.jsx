@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarPlus, MapPin, Share2, MessageCircle, Check, Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { wedding } from '../weddingConfig';
+import { formatOrdinalDatesLine, joinLabels } from '../lib/events';
 
 const toCalendarUTC = (iso, offsetHours = 0) => {
   const d = new Date(new Date(iso).getTime() + offsetHours * 3600 * 1000);
@@ -13,6 +14,7 @@ const getCleanShareUrl = () => {
   if (typeof window === 'undefined') return '';
   const url = new URL(window.location.href);
   url.searchParams.delete('guest');
+  url.searchParams.delete('host');
   return url.toString();
 };
 
@@ -45,77 +47,51 @@ const ActionBtn = ({ href, onClick, icon: Icon, label, isState }) => {
   );
 };
 
-const ActionsBar = () => {
+const ActionsBar = ({ selectedEvents }) => {
   const [copied, setCopied] = useState(false);
+  const events = selectedEvents?.length ? selectedEvents : wedding.events;
+  const venueMap = new Map(wedding.venues.map((v) => [v.id, v]));
 
-  const mehndiStart = toCalendarUTC(wedding.mehndiDateISO);
-  const mehndiEnd = toCalendarUTC(wedding.mehndiDateISO, wedding.mehndiDurationHours);
-  const nikkahStart = toCalendarUTC(wedding.nikkahDateISO);
-  const nikkahEnd = toCalendarUTC(wedding.nikkahDateISO, wedding.durationHours);
-  const rukhsatiStart = toCalendarUTC(wedding.rukhsatiDateISO);
-  const rukhsatiEnd = toCalendarUTC(wedding.rukhsatiDateISO, wedding.rukhsatiDurationHours);
-  const walimahStart = toCalendarUTC(wedding.walimahDateISO);
-  const walimahEnd = toCalendarUTC(wedding.walimahDateISO, wedding.walimahDurationHours);
+  const primaryEvent = events.find((e) => e.id === 'nikkah') || events[0];
+  const primaryVenue = venueMap.get(primaryEvent.venueId) || wedding.venues[0];
 
-  const title = encodeURIComponent(`${wedding.names} — Wedding Celebration`);
-  const details = encodeURIComponent(
-    `Join us to celebrate the wedding of ${wedding.names}.\nMehndi: Thu 3 Dec (11:00 AM · White House)\nNikkah: Fri 4 Dec (After Isha · White House)\nRukhsati: Sat 5 Dec (After Isha · White House)\nWalima: Sun 6 Dec (10:00 AM · Aman House)\n${wedding.hashtag}`
+  const gcalStart = toCalendarUTC(primaryEvent.dateISO);
+  const gcalEnd = toCalendarUTC(primaryEvent.dateISO, primaryEvent.durationHours);
+  const title = encodeURIComponent(
+    events.length === 1
+      ? `${wedding.names} — ${primaryEvent.title}`
+      : `${wedding.names} — Wedding Celebration`
   );
-  const location = encodeURIComponent(wedding.address);
-  const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${nikkahStart}/${nikkahEnd}&details=${details}&location=${location}`;
+  const detailsLines = events.map(
+    (ev) => `${ev.title}: ${ev.dayLabel} (${ev.time} · ${ev.venueShort})`
+  );
+  const details = encodeURIComponent(
+    `Join us to celebrate the wedding of ${wedding.names}.\n${detailsLines.join('\n')}\n${wedding.hashtag}`
+  );
+  const location = encodeURIComponent(primaryVenue.address);
+  const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${gcalStart}/${gcalEnd}&details=${details}&location=${location}`;
 
   const handleDownloadIcs = () => {
-    const dtStamp = toCalendarUTC(wedding.nikkahDateISO);
-    const events = [
-      {
-        uid: 'mehndi-20261203@aliya-and-nazir',
-        summary: `${wedding.names} — Mehndi Ceremony`,
-        start: mehndiStart,
-        end: mehndiEnd,
-        location: wedding.address,
-        description: `Mehndi Ceremony (11:00 AM · White House) · ${wedding.hashtag}`,
-      },
-      {
-        uid: 'nikkah-20261204@aliya-and-nazir',
-        summary: `${wedding.names} — Nikkah Ceremony`,
-        start: nikkahStart,
-        end: nikkahEnd,
-        location: wedding.address,
-        description: `Nikkah Ceremony (After Isha · White House) · ${wedding.hashtag}`,
-      },
-      {
-        uid: 'rukhsati-20261205@aliya-and-nazir',
-        summary: `${wedding.names} — Rukhsati`,
-        start: rukhsatiStart,
-        end: rukhsatiEnd,
-        location: wedding.address,
-        description: `Rukhsati (After Isha · White House) · ${wedding.hashtag}`,
-      },
-      {
-        uid: 'walima-20261206@aliya-and-nazir',
-        summary: `${wedding.names} — Walima Reception`,
-        start: walimahStart,
-        end: walimahEnd,
-        location: wedding.walimahAddress,
-        description: `Walima Reception (10:00 AM · Aman House) · ${wedding.hashtag}`,
-      },
-    ];
-
+    const dtStamp = toCalendarUTC(primaryEvent.dateISO);
     const content = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       `PRODID:-//${wedding.names}//Wedding Invitation//EN`,
-      ...events.flatMap((ev) => [
-        'BEGIN:VEVENT',
-        `UID:${ev.uid}`,
-        `DTSTAMP:${dtStamp}`,
-        `SUMMARY:${ev.summary}`,
-        `DTSTART:${ev.start}`,
-        `DTEND:${ev.end}`,
-        `LOCATION:${ev.location}`,
-        `DESCRIPTION:${ev.description}`,
-        'END:VEVENT',
-      ]),
+      ...events.flatMap((ev) => {
+        const venue = venueMap.get(ev.venueId) || wedding.venues[0];
+        const compactDate = ev.dateISO.slice(0, 10).replace(/-/g, '');
+        return [
+          'BEGIN:VEVENT',
+          `UID:${ev.id}-${compactDate}@aliya-and-nazir`,
+          `DTSTAMP:${dtStamp}`,
+          `SUMMARY:${wedding.names} — ${ev.title}`,
+          `DTSTART:${toCalendarUTC(ev.dateISO)}`,
+          `DTEND:${toCalendarUTC(ev.dateISO, ev.durationHours)}`,
+          `LOCATION:${venue.address}`,
+          `DESCRIPTION:${ev.title} (${ev.time} · ${ev.venueShort}) · ${wedding.hashtag}`,
+          'END:VEVENT',
+        ];
+      }),
       'END:VCALENDAR',
     ].join('\r\n');
 
@@ -129,7 +105,8 @@ const ActionsBar = () => {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const shareText = `*Wedding Invitation: ${wedding.names}*\n*Date:* ${wedding.displayDate}\n*Location:* ${wedding.locationShort}`;
+  const eventSummary = joinLabels(events.map((e) => e.shortLabel));
+  const shareText = `*Wedding Invitation: ${wedding.names}*\n*Events:* ${eventSummary}\n*Date:* ${formatOrdinalDatesLine(events)}\n*Location:* ${wedding.locationShort}`;
 
   const handleShare = async () => {
     const shareUrl = getCleanShareUrl();
@@ -151,7 +128,7 @@ const ActionsBar = () => {
     <div className="mb-10">
       <div className="grid grid-cols-2 gap-3">
         <ActionBtn href={gcalUrl} icon={CalendarPlus} label="Google Calendar" />
-        <ActionBtn href={wedding.mapsDirectionsUrl} icon={MapPin} label="Get Directions" />
+        <ActionBtn href={primaryVenue.mapsDirectionsUrl} icon={MapPin} label="Get Directions" />
         <ActionBtn onClick={handleShare} icon={copied ? Check : Share2} label={copied ? 'Link Copied!' : 'Share Invite'} isState={copied} />
         <ActionBtn onClick={handleDownloadIcs} icon={Download} label="Apple / Outlook Cal" />
       </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { wedding } from '../weddingConfig';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -21,14 +22,16 @@ const CountdownBox = ({ value, label }) => (
   </div>
 );
 
-const computeCountdown = (targetDate, rukhsatiDate, walimahDate) => {
+const computeCountdown = (selectedEvents) => {
+  const list = selectedEvents?.length ? selectedEvents : wedding.events;
+  const primary = list.find((e) => e.id === 'nikkah') || list[0];
   const now = Date.now();
-  const nikkahMs = new Date(targetDate).getTime();
-  const distance = nikkahMs - now;
+  const primaryMs = new Date(primary.dateISO).getTime();
+  const distance = primaryMs - now;
 
   if (distance >= 0) {
     return {
-      phase: 'countdown',
+      message: null,
       timeLeft: {
         days: Math.floor(distance / 86400000),
         hours: Math.floor((distance % 86400000) / 3600000),
@@ -38,50 +41,52 @@ const computeCountdown = (targetDate, rukhsatiDate, walimahDate) => {
     };
   }
 
-  const rukhsatiStartMs = rukhsatiDate ? new Date(rukhsatiDate).getTime() : nikkahMs + 24 * 3600 * 1000;
-  const walimahStartMs = walimahDate ? new Date(walimahDate).getTime() : rukhsatiStartMs + 13.5 * 3600 * 1000;
-  const walimahEndMs = walimahStartMs + 8 * 3600 * 1000;
+  const upcomingOrActive = list.filter((e) => {
+    const startMs = new Date(e.dateISO).getTime();
+    const endMs = startMs + (e.durationHours || 4) * 3600 * 1000;
+    return now <= endMs;
+  });
 
-  if (now < rukhsatiStartMs) {
-    return { phase: 'nikkah', timeLeft: null };
+  if (upcomingOrActive.length === 0) {
+    return {
+      message: 'Alhamdulillah — Thank you for blessing our union!',
+      timeLeft: null,
+    };
   }
-  if (now < walimahStartMs) {
-    return { phase: 'rukhsati', timeLeft: null };
+
+  const active = upcomingOrActive.find((e) => now >= new Date(e.dateISO).getTime()) || upcomingOrActive[0];
+  if (active.id === 'walima') {
+    return {
+      message: 'Alhamdulillah — Walima Reception today at 10:00 AM!',
+      timeLeft: null,
+    };
   }
-  if (now <= walimahEndMs) {
-    return { phase: 'walima', timeLeft: null };
-  }
-  return { phase: 'completed', timeLeft: null };
+
+  return {
+    message: `Alhamdulillah — ${active.title} celebrations are underway!`,
+    timeLeft: null,
+  };
 };
 
-const PHASE_MESSAGES = {
-  nikkah: 'Alhamdulillah — Nikkah celebrations are underway!',
-  rukhsati: 'Alhamdulillah — Rukhsati celebrations & blessings today!',
-  walima: 'Alhamdulillah — Walima Reception today at 10:00 AM!',
-  completed: 'Alhamdulillah — Thank you for blessing our union!',
-};
-
-const Countdown = ({ targetDate, rukhsatiDate, walimahDate }) => {
-  const [state, setState] = useState(() =>
-    computeCountdown(targetDate, rukhsatiDate, walimahDate)
-  );
+const Countdown = ({ selectedEvents }) => {
+  const [state, setState] = useState(() => computeCountdown(selectedEvents));
 
   useEffect(() => {
     const t = setInterval(() => {
-      setState(computeCountdown(targetDate, rukhsatiDate, walimahDate));
+      setState(computeCountdown(selectedEvents));
     }, 1000);
     return () => clearInterval(t);
-  }, [targetDate, rukhsatiDate, walimahDate]);
+  }, [selectedEvents]);
 
-  const { timeLeft, phase } = state;
+  const { timeLeft, message } = state;
 
-  if (phase !== 'countdown') {
+  if (message) {
     return (
       <p
         className="font-serif italic text-center px-3"
         style={{ color: 'rgba(212,175,55,0.85)', fontSize: '1.1rem' }}
       >
-        {PHASE_MESSAGES[phase]}
+        {message}
       </p>
     );
   }
