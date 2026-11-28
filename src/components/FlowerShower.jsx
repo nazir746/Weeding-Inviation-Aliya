@@ -150,7 +150,7 @@ const FlowerShower = ({ enabled = true, bursts = [], onToggle }) => {
         </div>
       )}
 
-      {/* Compact toggle stacked neatly above the AudioToggle button */}
+      {/* Compact toggle docked beside AudioToggle so Hero text stays unobstructed */}
       {onToggle && (
         <button
           type="button"
@@ -161,9 +161,9 @@ const FlowerShower = ({ enabled = true, bursts = [], onToggle }) => {
           aria-label={enabled ? 'Pause flower petals' : 'Show flower petals'}
           aria-pressed={enabled}
           title={enabled ? 'Petals On' : 'Petals Off'}
-          className="fixed right-5 z-[70] w-10 h-10 rounded-full bg-[#120E06]/95 border border-gold/35 flex items-center justify-center text-gold shadow-lg shadow-black/60 transition-transform active:scale-95 hover:border-gold/60 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
+          className="fixed right-[3.5rem] z-[70] w-10 h-10 rounded-full bg-[#120E06]/95 border border-gold/35 flex items-center justify-center text-gold shadow-lg shadow-black/60 transition-transform active:scale-95 hover:border-gold/60 bottom-[calc(0.75rem+env(safe-area-inset-bottom))]"
         >
-          <Sparkles size={16} className={enabled ? 'opacity-100' : 'opacity-40'} />
+          <Sparkles size={15} className={enabled ? 'opacity-100' : 'opacity-40'} />
         </button>
       )}
     </>

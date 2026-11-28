@@ -5,8 +5,13 @@ import { submitRsvp } from '../lib/email';
 import { wedding } from '../weddingConfig';
 
 const STORAGE_KEY = 'wedding-rsvp';
-const EVENT_OPTIONS = ['Both Events', 'Nikkah Only', 'Walima Only'];
+const EVENT_OPTIONS = ['All Events', 'Nikkah & Walima', 'Nikkah Only', 'Walima Only'];
 const GUEST_OPTIONS = [1, 2, 3, 4, 5, 6];
+
+const normalizeEvent = (val) => {
+  if (val === 'Both Events') return 'Nikkah & Walima';
+  return EVENT_OPTIONS.includes(val) ? val : 'All Events';
+};
 
 const loadSaved = () => {
   try {
@@ -21,13 +26,13 @@ const loadSaved = () => {
 const RSVPForm = () => {
   const [formData, setFormData] = useState(() => {
     const saved = loadSaved()?.form;
+    const guestCount = Number(saved?.guests);
     return {
-      name: wedding.guest || '',
-      attendance: 'attending',
-      events: 'Both Events',
-      guests: 1,
-      wishes: '',
-      ...saved,
+      name: saved?.name || wedding.guest || '',
+      attendance: saved?.attendance === 'declining' ? 'declining' : 'attending',
+      events: normalizeEvent(saved?.events),
+      guests: GUEST_OPTIONS.includes(guestCount) ? guestCount : 1,
+      wishes: saved?.wishes ?? '',
     };
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -300,7 +305,7 @@ const RSVPForm = () => {
                   <CalendarCheck size={11} />
                   <span>Events Attending</span>
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {EVENT_OPTIONS.map((evt) => {
                     const active = formData.events === evt;
                     return (

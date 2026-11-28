@@ -73,7 +73,7 @@ const AudioToggle = () => {
   };
 
   return (
-    <div className="fixed right-5 z-[70] bottom-[calc(1.25rem+env(safe-area-inset-bottom))]">
+    <div className="fixed right-3 z-[70] bottom-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <audio ref={audioRef} loop preload="none" src={wedding.musicUrl} />
       <motion.button
         whileHover={{ scale: 1.08 }}
@@ -81,7 +81,7 @@ const AudioToggle = () => {
         onClick={toggleAudio}
         aria-label={isPlaying ? 'Mute music' : 'Play music'}
         aria-pressed={isPlaying}
-        className="w-11 h-11 rounded-full bg-[#120E06]/95 border border-gold/40 flex items-center justify-center text-gold shadow-lg shadow-black/60 relative"
+        className="w-10 h-10 rounded-full bg-[#120E06]/95 border border-gold/40 flex items-center justify-center text-gold shadow-lg shadow-black/60 relative"
       >
         {isPlaying && (
           <span

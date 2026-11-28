@@ -75,7 +75,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride }) 
         >
           <div className="envelope-back" />
 
-          {/* Letter slides up */}
+          {/* Letter slides up; inner text stays concealed behind the seal until opening */}
           <motion.div
             className="envelope-letter"
             initial={false}
@@ -86,7 +86,12 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride }) 
             }
             transition={{ duration: 0.24, delay: isRevealing ? 0.03 : 0, ease: 'easeOut' }}
           >
-            <div className="text-center px-3 py-1.5 w-full flex flex-col items-center justify-center">
+            <div
+              aria-hidden={!isRevealing}
+              className={`text-center px-3 py-1.5 w-full flex flex-col items-center justify-center transition-opacity duration-150 ${
+                isRevealing ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
               {/* Bismillah */}
               <p className="font-sans mb-1" style={{
                 fontSize: '10px',
@@ -133,7 +138,7 @@ const EnvelopeOverlay = ({ onReveal, onPrepare, onStartReveal, guestOverride }) 
               </div>
 
               <p style={{ color: 'rgba(50,35,5,0.45)', fontSize: '6px', letterSpacing: '0.25em', textTransform: 'uppercase', fontFamily: 'Inter, sans-serif', marginTop: '3px' }}>
-                5 &amp; 6 December 2026
+                4, 5 &amp; 6 December 2026
               </p>
             </div>
           </motion.div>

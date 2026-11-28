@@ -116,12 +116,37 @@ const InvitationContent = ({ guestOverride }) => {
             background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.5), transparent)',
           }} />
 
+          {/* Tea Party & Friends Meetup row */}
+          <div className="flex items-center justify-between px-6 py-5"
+            style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
+            <div className="text-left">
+              <span className="text-[8px] uppercase tracking-[0.35em] font-sans block mb-1"
+                style={{ color: 'rgba(212,175,55,0.45)' }}>Tea Party &amp; Friends Meetup · At Home</span>
+              <span className="font-serif block"
+                style={{
+                  fontFamily: '"Cormorant Garamond", serif',
+                  fontSize: '1.65rem',
+                  fontWeight: 300,
+                  background: 'linear-gradient(135deg, #F5E6A3, #D4AF37, #F0D060)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}>
+                Friday, 4 December
+              </span>
+            </div>
+            <div className="text-right flex-shrink-0 ml-4">
+              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>After Isha</span>
+              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>8:30 PM · 2026</span>
+            </div>
+          </div>
+
           {/* Nikkah row */}
           <div className="flex items-center justify-between px-6 py-5"
             style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
-            <div>
+            <div className="text-left">
               <span className="text-[8px] uppercase tracking-[0.35em] font-sans block mb-1"
-                style={{ color: 'rgba(212,175,55,0.4)' }}>Nikkah Ceremony</span>
+                style={{ color: 'rgba(212,175,55,0.45)' }}>Nikkah Ceremony</span>
               <span className="font-serif block"
                 style={{
                   fontFamily: '"Cormorant Garamond", serif',
@@ -136,16 +161,16 @@ const InvitationContent = ({ guestOverride }) => {
               </span>
             </div>
             <div className="text-right flex-shrink-0 ml-4">
-              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.7)' }}>After Asar</span>
-              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.3)' }}>2026</span>
+              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>After Dhur</span>
+              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>1:30 PM · 2026</span>
             </div>
           </div>
 
           {/* Walima row */}
           <div className="flex items-center justify-between px-6 py-5">
-            <div>
+            <div className="text-left">
               <span className="text-[8px] uppercase tracking-[0.35em] font-sans block mb-1"
-                style={{ color: 'rgba(212,175,55,0.4)' }}>Walima Reception</span>
+                style={{ color: 'rgba(212,175,55,0.45)' }}>Walima Reception</span>
               <span className="font-serif block"
                 style={{
                   fontFamily: '"Cormorant Garamond", serif',
@@ -160,8 +185,8 @@ const InvitationContent = ({ guestOverride }) => {
               </span>
             </div>
             <div className="text-right flex-shrink-0 ml-4">
-              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.7)' }}>10:00 AM</span>
-              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.3)' }}>2026</span>
+              <span className="text-[10px] font-sans block font-medium" style={{ color: 'rgba(212,175,55,0.75)' }}>10:00 AM</span>
+              <span className="text-[9px] font-sans block mt-0.5 uppercase tracking-wider" style={{ color: 'rgba(212,175,55,0.45)' }}>2026</span>
             </div>
           </div>
 
@@ -175,7 +200,7 @@ const InvitationContent = ({ guestOverride }) => {
         <div className="w-32 h-px mx-auto mb-8"
           style={{ background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent)' }} />
 
-        <Countdown targetDate={wedding.dateISO} />
+        <Countdown targetDate={wedding.dateISO} walimahDate={wedding.walimahDateISO} />
       </motion.div>
     </section>
 
@@ -257,7 +282,7 @@ const InvitationContent = ({ guestOverride }) => {
     </section>
 
     {/* Footer */}
-    <footer className="relative z-20 py-12 text-center" style={{ borderTop: '1px solid rgba(212,175,55,0.07)', margin: '0 24px' }}>
+    <footer className="relative z-20 pt-12 pb-20 text-center" style={{ borderTop: '1px solid rgba(212,175,55,0.07)', margin: '0 24px' }}>
       <div className="flex items-center justify-center gap-3 mb-3">
         <div className="h-px w-10" style={{ background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.3))' }} />
         <svg width="6" height="6" viewBox="0 0 6 6"><polygon points="3,0 6,3 3,6 0,3" fill="rgba(212,175,55,0.35)"/></svg>

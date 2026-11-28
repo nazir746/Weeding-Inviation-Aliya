@@ -90,9 +90,23 @@ function App() {
         <div className="absolute w-[400px] h-[400px] -bottom-32 -right-32 opacity-50" style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 60%)' }} />
       </div>
 
-      {/* Desktop Ambient Background */}
-      <div className="fixed inset-0 hidden md:block z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-b from-midnight via-transparent to-midnight" />
+      {/* Desktop Ambient Background with subtle archival framing */}
+      <div className="fixed inset-0 hidden md:block z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 45% 60% at 10% 20%, rgba(212,175,55,0.07) 0%, transparent 70%), radial-gradient(ellipse 45% 60% at 90% 80%, rgba(16,185,129,0.07) 0%, transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-3xl"
+          style={{
+            borderLeft: '1px solid rgba(212,175,55,0.08)',
+            borderRight: '1px solid rgba(212,175,55,0.08)',
+            boxShadow: '0 0 90px rgba(212,175,55,0.05)',
+          }}
+        />
       </div>
 
       {/* Render invitation synchronously at full opacity underneath while EnvelopeOverlay fades out */}
@@ -100,7 +114,7 @@ function App() {
         <div
           key="content"
           onClick={handleInvitationTap}
-          className="relative z-10 mx-auto w-full max-w-xl md:max-w-3xl px-3 sm:px-6 bg-midnight min-h-dvh shadow-2xl shadow-gold/5"
+          className="relative z-10 mx-auto w-full max-w-xl md:max-w-3xl px-3 sm:px-6 bg-midnight min-h-dvh shadow-2xl shadow-gold/5 md:border-x md:border-gold/10"
         >
           <InvitationContent guestOverride={wedding.isHostMode ? hostGuest : undefined} />
         </div>

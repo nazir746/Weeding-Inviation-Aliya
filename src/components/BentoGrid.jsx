@@ -54,7 +54,7 @@ const BentoGrid = () => {
   return (
     <div className="flex flex-col gap-4 w-full mb-10">
 
-      {/* Two-Day Schedule */}
+      {/* Three-Day Schedule */}
       <BentoCard>
         <SectionLabel icon={Calendar} text="Celebration Events" />
         <div className="space-y-0">
@@ -113,14 +113,14 @@ const BentoGrid = () => {
           <button
             type="button"
             onClick={handleCopyAddress}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] uppercase tracking-widest font-sans transition-colors border"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-sans transition-colors border"
             style={{
               background: addressCopied ? 'rgba(16,185,129,0.12)' : 'rgba(212,175,55,0.06)',
               borderColor: addressCopied ? 'rgba(110,231,183,0.4)' : 'rgba(212,175,55,0.2)',
-              color: addressCopied ? '#6EE7B7' : 'rgba(212,175,55,0.78)',
+              color: addressCopied ? '#6EE7B7' : 'rgba(212,175,55,0.82)',
             }}
           >
-            {addressCopied ? <Check size={11} /> : <Copy size={11} />}
+            {addressCopied ? <Check size={12} /> : <Copy size={12} />}
             <span>{addressCopied ? 'Address Copied' : 'Copy Address'}</span>
           </button>
         </div>
@@ -144,15 +144,19 @@ const BentoGrid = () => {
           </div>
         </div>
 
-        <div className="px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <motion.a
             href={wedding.mapsDirectionsUrl}
             target="_blank" rel="noopener noreferrer"
             whileHover={{ x: 3 }}
-            className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-sans transition-colors"
-            style={{ color: 'rgba(212,175,55,0.78)' }}
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border text-[10px] uppercase tracking-widest font-sans transition-colors"
+            style={{
+              color: 'rgba(212,175,55,0.85)',
+              background: 'rgba(212,175,55,0.06)',
+              borderColor: 'rgba(212,175,55,0.2)',
+            }}
           >
-            <ExternalLink size={11} />
+            <ExternalLink size={12} />
             Get Directions
           </motion.a>
           <div className="text-[9px] font-sans uppercase tracking-wider text-right"

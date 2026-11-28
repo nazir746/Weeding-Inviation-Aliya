@@ -48,14 +48,16 @@ const ActionBtn = ({ href, onClick, icon: Icon, label, isState }) => {
 const ActionsBar = () => {
   const [copied, setCopied] = useState(false);
 
+  const meetupStart = toCalendarUTC(wedding.meetupDateISO);
+  const meetupEnd = toCalendarUTC(wedding.meetupDateISO, wedding.meetupDurationHours);
   const nikkahStart = toCalendarUTC(wedding.nikkahDateISO);
   const nikkahEnd = toCalendarUTC(wedding.nikkahDateISO, wedding.durationHours);
   const walimahStart = toCalendarUTC(wedding.walimahDateISO);
   const walimahEnd = toCalendarUTC(wedding.walimahDateISO, wedding.walimahDurationHours);
 
-  const title = encodeURIComponent(`${wedding.names} — Nikkah & Walima`);
+  const title = encodeURIComponent(`${wedding.names} — Wedding Celebration`);
   const details = encodeURIComponent(
-    `Join us to celebrate the wedding of ${wedding.names}.\nNikkah: Sat 5 Dec (After Asar)\nWalima: Sun 6 Dec (10:00 AM)\n${wedding.hashtag}`
+    `Join us to celebrate the wedding of ${wedding.names}.\nTea Party & Friends Meetup: Fri 4 Dec (After Isha · 8:30 PM, At Home)\nNikkah: Sat 5 Dec (After Dhur · 1:30 PM)\nWalima: Sun 6 Dec (10:00 AM)\n${wedding.hashtag}`
   );
   const location = encodeURIComponent(`${wedding.venue}, ${wedding.address}`);
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${nikkahStart}/${nikkahEnd}&details=${details}&location=${location}`;
@@ -67,13 +69,22 @@ const ActionsBar = () => {
       'VERSION:2.0',
       `PRODID:-//${wedding.names}//Wedding Invitation//EN`,
       'BEGIN:VEVENT',
+      'UID:meetup-20261204@aliya-and-nazir',
+      `DTSTAMP:${dtStamp}`,
+      `SUMMARY:${wedding.names} — Tea Party & Friends Meetup`,
+      `DTSTART:${meetupStart}`,
+      `DTEND:${meetupEnd}`,
+      `LOCATION:${wedding.venue}, ${wedding.address}`,
+      `DESCRIPTION:Tea Party & Friends Meetup (After Isha · 8:30 PM) · ${wedding.hashtag}`,
+      'END:VEVENT',
+      'BEGIN:VEVENT',
       'UID:nikkah-20261205@aliya-and-nazir',
       `DTSTAMP:${dtStamp}`,
       `SUMMARY:${wedding.names} — Nikkah Ceremony`,
       `DTSTART:${nikkahStart}`,
       `DTEND:${nikkahEnd}`,
       `LOCATION:${wedding.venue}, ${wedding.address}`,
-      `DESCRIPTION:Nikkah Ceremony (After Asar) · ${wedding.hashtag}`,
+      `DESCRIPTION:Nikkah Ceremony (After Dhur · 1:30 PM) · ${wedding.hashtag}`,
       'END:VEVENT',
       'BEGIN:VEVENT',
       'UID:walima-20261206@aliya-and-nazir',

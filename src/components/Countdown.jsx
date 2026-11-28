@@ -21,43 +21,63 @@ const CountdownBox = ({ value, label }) => (
   </div>
 );
 
-const computeCountdown = (targetDate) => {
-  const distance = new Date(targetDate).getTime() - Date.now();
-  if (distance < 0) {
-    return { hasReached: true, timeLeft: null };
+const computeCountdown = (targetDate, walimahDate) => {
+  const now = Date.now();
+  const nikkahMs = new Date(targetDate).getTime();
+  const distance = nikkahMs - now;
+
+  if (distance >= 0) {
+    return {
+      phase: 'countdown',
+      timeLeft: {
+        days: Math.floor(distance / 86400000),
+        hours: Math.floor((distance % 86400000) / 3600000),
+        minutes: Math.floor((distance % 3600000) / 60000),
+        seconds: Math.floor((distance % 60000) / 1000),
+      },
+    };
   }
-  return {
-    hasReached: false,
-    timeLeft: {
-      days: Math.floor(distance / 86400000),
-      hours: Math.floor((distance % 86400000) / 3600000),
-      minutes: Math.floor((distance % 3600000) / 60000),
-      seconds: Math.floor((distance % 60000) / 1000),
-    },
-  };
+
+  const walimahStartMs = walimahDate ? new Date(walimahDate).getTime() : nikkahMs + 73800000;
+  const walimahEndMs = walimahStartMs + 8 * 3600 * 1000;
+
+  if (now < walimahStartMs) {
+    return { phase: 'nikkah', timeLeft: null };
+  }
+  if (now <= walimahEndMs) {
+    return { phase: 'walima', timeLeft: null };
+  }
+  return { phase: 'completed', timeLeft: null };
 };
 
-const Countdown = ({ targetDate }) => {
-  const [state, setState] = useState(() => computeCountdown(targetDate));
+const PHASE_MESSAGES = {
+  nikkah: 'Alhamdulillah — Nikkah celebrations are underway!',
+  walima: 'Alhamdulillah — Walima Reception today at 10:00 AM!',
+  completed: 'Alhamdulillah — Thank you for blessing our union!',
+};
+
+const Countdown = ({ targetDate, walimahDate }) => {
+  const [state, setState] = useState(() => computeCountdown(targetDate, walimahDate));
 
   useEffect(() => {
     const t = setInterval(() => {
-      setState(computeCountdown(targetDate));
+      setState(computeCountdown(targetDate, walimahDate));
     }, 1000);
     return () => clearInterval(t);
-  }, [targetDate]);
+  }, [targetDate, walimahDate]);
 
-  const { timeLeft, hasReached } = state;
+  const { timeLeft, phase } = state;
 
-  if (hasReached)
+  if (phase !== 'countdown') {
     return (
       <p
-        className="font-serif italic text-center"
-        style={{ color: 'rgba(212,175,55,0.8)', fontSize: '1.1rem' }}
+        className="font-serif italic text-center px-3"
+        style={{ color: 'rgba(212,175,55,0.85)', fontSize: '1.1rem' }}
       >
-        Alhamdulillah — the celebration is here!
+        {PHASE_MESSAGES[phase]}
       </p>
     );
+  }
 
   return (
     <div className="flex justify-center items-center gap-1.5 sm:gap-3 md:gap-5 w-full max-w-full">

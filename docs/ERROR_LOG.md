@@ -60,3 +60,30 @@
 - `npm run lint`: passed (`eslint .`, exit code `0`).
 - `npm run build`: passed (`dist/assets/index-kpcarY4u.js` `390.24 kB`, `dist/assets/es-DaAWlbeh.js` `3.49 kB`, `dist/assets/index-DLhxTu9W.css` `21.48 kB`).
 - Headless Chrome audit (`http://localhost:5173/?guest=Test%20Guest`): `0` console/runtime errors, `horizOverflow: false`, `bentoFontFamily: "\"Cormorant Garamond\", Georgia, serif"`, `audioBackdropFilter: "none"`, `petalCount: 18`, `BURST PETALS ON TAP: 7`, `icsEventCount: 2` (`790` bytes, both UTC `DTSTART`s verified), `gcalHasUTC: true`, `waLeaksGuestParam: false`, `hasCopyAddress: true`, `rsvpEventBtns: 3`, `rsvpGuestBtns: 6`.
+
+
+---
+
+## 2026-11-28 — Second-Pass Audit Fixes (360px Mobile, SVG IDs, Tap Targets, Desktop Gutters & Legacy RSVP)
+
+### Issues Resolved
+1. **Floating Buttons Overlapping Hero Time on `360px` Mobile** (`src/components/FlowerShower.jsx`, `src/components/AudioToggle.jsx`):
+   - Replaced vertical stacking (`bottom-[4.75rem] right-5`) with a compact side-by-side bottom-right dock (`right-[3.5rem]` and `right-3` at `bottom-[calc(0.75rem+env(safe-area-inset-bottom))]`), keeping Hero Date Card times unobstructed.
+2. **Envelope Inner Date Peeking Around Seal (`360px`)** (`src/components/EnvelopeOverlay.jsx`):
+   - Concealed `.envelope-letter` inner typography (`opacity-0` + `aria-hidden`) until `isRevealing` triggers, eliminating glyph specks peeking around the `96px` wax seal on narrow screens.
+3. **Duplicate SVG Gradient IDs (`dg1`, `dg2`)** (`src/components/OrnamentDivider.jsx`):
+   - Switched to React `useId()` so multiple `OrnamentDivider` instances never collide on gradient IDs.
+4. **Small Mobile Touch Targets on Venue Card** (`src/components/BentoGrid.jsx`):
+   - Enlarged `Copy Address` and `Get Directions` buttons to `min-h-[44px]` comfortable tap targets.
+5. **Legacy `localStorage` RSVP Draft Migration** (`src/components/RSVPForm.jsx`):
+   - Normalized legacy `'Both Events'` drafts to `'Nikkah & Walima'` and validated guest count and attendance values on mount.
+6. **Desktop Framing & Multi-Phase Countdown** (`src/App.jsx`, `src/components/Countdown.jsx`, `src/components/InvitationContent.jsx`):
+   - Added subtle radial ambient backdrop and archival hairline framing (`md:border-x md:border-gold/10`) on desktop side gutters.
+   - Extended `Countdown` with distinct phases for Nikkah celebrations underway, Walima Reception today, and post-Walima thank-you.
+7. **Duplicate Root Audio Removed** (`shukran_allah_remix.mp3`):
+   - Verified identical SHA-256 hash (`16C4AE1F1929069D3565DC9FB3AF359F8B8BB0E45A1261513EF35803085478D1`) with `public/shukran_allah_remix.mp3` and removed the redundant root copy via `git rm`.
+
+### Verification
+- `npm run lint`: passed (`eslint .`, exit code `0`).
+- `npm run build`: passed (`dist/assets/index-Bt-Iac3D.js` `397.12 kB`, `dist/assets/es-DaAWlbeh.js` `3.49 kB`, `dist/assets/index-qEXTpjEx.css` `21.55 kB`).
+- Headless Chrome (`1262x704` desktop + `360x740` mobile): `0` console/network errors, `duplicateIds: []`, `smallTargets: []`, `legacyNormalized: "true"`, `horizOverflow: false`.
