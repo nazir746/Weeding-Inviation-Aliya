@@ -88,22 +88,3 @@ export const joinLabels = (items) => {
   if (items.length === 1) return items[0];
   return `${items.slice(0, -1).join(', ')} & ${items[items.length - 1]}`;
 };
-
-export const getRsvpEventOptions = (selectedEvents) => {
-  const list = selectedEvents?.length ? selectedEvents : wedding.events;
-  if (list.length === wedding.events.length) {
-    return [
-      'All Events',
-      'Mehndi, Nikkah & Rukhsati',
-      'Nikkah & Walima',
-      'Mehndi Only',
-      'Nikkah Only',
-      'Walima Only',
-    ];
-  }
-  if (list.length === 1) {
-    return [list[0].title];
-  }
-  const combined = joinLabels(list.map((e) => e.shortLabel));
-  return [combined, ...list.map((e) => `${e.shortLabel} Only`)];
-};
