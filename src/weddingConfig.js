@@ -23,9 +23,9 @@ const EVENTS = [
     shortDate: '3 Dec',
     dayNum: '3',
     monthShort: 'Dec',
-    time: '11:00 AM',
+    time: '8:00 PM',
     year: '2026',
-    dateISO: '2026-12-03T11:00:00+05:30',
+    dateISO: '2026-12-03T20:00:00+05:30',
     durationHours: 4,
     venueId: 'aliya-home',
     venueShort: 'White House',
@@ -113,7 +113,7 @@ export const wedding = {
   brideMother: 'Nasim Abdul Salam Dhapa',
 
   // ── Events (IST +05:30 so countdown & calendar are accurate worldwide) ──
-  mehndiDateISO: '2026-12-03T11:00:00+05:30',
+  mehndiDateISO: '2026-12-03T20:00:00+05:30',
   nikkahDateISO: '2026-12-04T20:30:00+05:30',
   rukhsatiDateISO: '2026-12-05T20:30:00+05:30',
   walimahDateISO: '2026-12-06T10:00:00+05:30',
