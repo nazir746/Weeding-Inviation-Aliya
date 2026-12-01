@@ -2,7 +2,7 @@
 //  WEDDING CONFIG
 // ═══════════════════════════════════════════════════════════════
 
-import { decodeInviteToken } from './lib/inviteToken.js';
+import { decodeInviteToken, parseEventsCsv, sanitizeGuestName } from './lib/inviteToken.js';
 
 const searchParams =
   typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -10,9 +10,10 @@ const pathname =
   typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '').toLowerCase() : '';
 
 const inviteParamRaw = searchParams?.get('i')?.trim() || null;
-const guestParamFallback = searchParams?.get('guest')?.trim() || null;
+const guestParamFallback = sanitizeGuestName(searchParams?.get('guest') || '') || null;
 const eventsParamRaw = searchParams?.get('events')?.trim() || null;
-const isHostMode = pathname === '/aliyahost' || (searchParams?.has('host') ?? false);
+const isHostMode =
+  /^\/aliyahost(?:\.html|\/index\.html)?$/i.test(pathname) || (searchParams?.has('host') ?? false);
 
 const EVENTS = [
   {
@@ -83,21 +84,11 @@ const EVENTS = [
 
 const ALL_EVENT_IDS = EVENTS.map((e) => e.id);
 
-const parseInitialEventIds = (raw) => {
-  if (!raw) return ALL_EVENT_IDS;
-  const req = new Set(
-    raw
-      .split(',')
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean)
-  );
-  const filtered = ALL_EVENT_IDS.filter((id) => req.has(id));
-  return filtered.length > 0 ? filtered : ALL_EVENT_IDS;
-};
-
 const decodedInvite = decodeInviteToken(inviteParamRaw, ALL_EVENT_IDS);
 const guestParam = decodedInvite ? decodedInvite.guest : guestParamFallback;
-const initialEventIds = decodedInvite ? decodedInvite.eventIds : parseInitialEventIds(eventsParamRaw);
+const initialEventIds = decodedInvite
+  ? decodedInvite.eventIds
+  : parseEventsCsv(eventsParamRaw, ALL_EVENT_IDS);
 
 export const wedding = {
   // ── Couple ──

@@ -87,3 +87,26 @@
 - `npm run lint`: passed (`eslint .`, exit code `0`).
 - `npm run build`: passed (`dist/assets/index-Bt-Iac3D.js` `397.12 kB`, `dist/assets/es-DaAWlbeh.js` `3.49 kB`, `dist/assets/index-qEXTpjEx.css` `21.55 kB`).
 - Headless Chrome (`1262x704` desktop + `360x740` mobile): `0` console/network errors, `duplicateIds: []`, `smallTargets: []`, `legacyNormalized: "true"`, `horizOverflow: false`.
+
+
+---
+
+## 2026-12-01 — WhatsApp Rich Link Preview, Copy/Send Parity, Non-Consecutive Venue Dates & Token Edge Cases
+
+### Root Causes Identified
+1. **Missing WhatsApp Rich Preview Card (`index.html`, `public/wa-preview.jpg`)**:
+   - `index.html` had Open Graph & Twitter tags (`og:url`, `og:image`, `og:image:secure_url`, `twitter:url`, `twitter:image`) pointing cross-origin to `https://wedding-invitation.nazir-and-aliya.workers.dev/` instead of the deployed host `https://weeding-inviations.nazir-and-aliya.workers.dev/`.
+   - `public/wa-preview.jpg` used a progressive (`isProgressive: true`) `600x315` cropped seal image instead of a baseline (`progressive: false`) `600x600` envelope wax-seal preview.
+2. **Host `Copy` vs Direct `Send` Mismatch (`src/components/HostShareBar.jsx`, `src/components/ActionsBar.jsx`)**:
+   - `HostShareBar` `Copy` copied only the bare URL while `Send` sent `${inviteUrl}\n\n${message}`.
+   - `ActionsBar` clipboard fallback placed the URL at the bottom (`${shareText}\n${shareUrl}`) while WhatsApp placed the URL on line 1.
+3. **Venue Date Range & Token/Route Edge Cases (`src/lib/events.js`, `src/lib/inviteToken.js`, `src/weddingConfig.js`)**:
+   - Selecting non-consecutive White House events (e.g. `Mehndi` 3 Dec + `Rukhsati` 5 Dec) displayed `(3–5 Dec)`, implying 4 Dec.
+   - `stripHostPath` and `isHostMode` did not handle `/aliyahost.html` or `/aliyahost/index.html`, and duplicate event IDs could trigger the `>= allEventIds.length` check in `buildInviteUrl`.
+
+### Fixes Applied
+- Pointed all Open Graph, Twitter, `canonical`, and `image_src` tags in `index.html` to `https://weeding-inviations.nazir-and-aliya.workers.dev/`, matching `600x600`.
+- Updated `scripts/optimize-assets.mjs` to generate `public/wa-preview.jpg` (`51,407 B`, `600x600`, `progressive=false`) from the `3d9aec8` envelope wax-seal artwork.
+- Added `src/lib/share.js` (`copyTextToClipboard`, `buildHostSharePayload`, `buildActionShareMessage`, `buildActionSharePayload`) so `Copy` and direct `Send` emit the exact same URL-first message across `HostShareBar.jsx` and `ActionsBar.jsx`.
+- Updated `src/lib/events.js` (`formatVenueDays`) so only 3+ consecutive days use `–`, while 2-day or non-consecutive subsets render `3 & 5 Dec`.
+- Hardened `src/lib/inviteToken.js` and `src/weddingConfig.js` (`sanitizeGuestName`, `normalizeSelectedEventIds`, `parseEventsCsv`, static `.html` stripping/detection, and padded base64url recovery).

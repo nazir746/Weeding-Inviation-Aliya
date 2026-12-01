@@ -3,6 +3,11 @@ import { CalendarPlus, MapPin, Share2, MessageCircle, Check, Download } from 'lu
 import { motion } from 'framer-motion';
 import { wedding } from '../weddingConfig';
 import { ALL_EVENT_IDS, buildInviteUrl, formatOrdinalDatesLine, joinLabels } from '../lib/events';
+import {
+  buildActionShareMessage,
+  buildActionSharePayload,
+  copyTextToClipboard,
+} from '../lib/share';
 
 const toCalendarUTC = (iso, offsetHours = 0) => {
   const d = new Date(new Date(iso).getTime() + offsetHours * 3600 * 1000);
@@ -109,23 +114,22 @@ const ActionsBar = ({ selectedEvents }) => {
   };
 
   const eventSummary = joinLabels(events.map((e) => e.shortLabel));
-  const shareText = `*Wedding Invitation: ${wedding.names}*\n*Events:* ${eventSummary}\n*Date:* ${formatOrdinalDatesLine(events)}\n*Location:* ${wedding.locationShort}`;
+  const datesLine = formatOrdinalDatesLine(events);
+  const shareText = buildActionShareMessage({ eventSummary, datesLine, wedding });
+  const getActionPayload = (url) => buildActionSharePayload({ shareUrl: url, shareText });
 
   const handleShare = async () => {
     const shareUrl = getCleanShareUrl(events);
     if (navigator.share) {
       try { await navigator.share({ title: wedding.names, text: shareText, url: shareUrl }); }
       catch { /* user cancelled */ }
-    } else {
-      try {
-        await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
-      } catch { /* ignore */ }
+    } else if (await copyTextToClipboard(getActionPayload(shareUrl))) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
     }
   };
 
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${getCleanShareUrl(events)}\n\n${shareText}`)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(getActionPayload(getCleanShareUrl(events)))}`;
 
   return (
     <div className="mb-10">

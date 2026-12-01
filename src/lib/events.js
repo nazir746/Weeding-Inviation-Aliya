@@ -1,6 +1,10 @@
 import { wedding } from '../weddingConfig.js';
+import { parseEventsCsv } from './inviteToken.js';
 
 export {
+  sanitizeGuestName,
+  normalizeSelectedEventIds,
+  parseEventsCsv,
   stripHostPath,
   encodeInviteToken,
   decodeInviteToken,
@@ -24,22 +28,23 @@ const ORDINAL = (n) => {
 
 export const ALL_EVENT_IDS = wedding.events.map((e) => e.id);
 
-export const parseEventsParam = (raw) => {
-  if (!raw || typeof raw !== 'string') return ALL_EVENT_IDS;
-  const requested = new Set(
-    raw
-      .split(',')
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean)
-  );
-  const ordered = ALL_EVENT_IDS.filter((id) => requested.has(id));
-  return ordered.length > 0 ? ordered : ALL_EVENT_IDS;
-};
+export const parseEventsParam = (raw) => parseEventsCsv(raw, ALL_EVENT_IDS);
 
 export const getSelectedEvents = (eventIds) => {
   const validSet = new Set(Array.isArray(eventIds) && eventIds.length > 0 ? eventIds : ALL_EVENT_IDS);
   const filtered = wedding.events.filter((e) => validSet.has(e.id));
   return filtered.length > 0 ? filtered : wedding.events;
+};
+
+const formatVenueDays = (evs) => {
+  if (evs.length === 1) return evs[0].shortDate;
+  const areAllConsecutive =
+    evs.length >= 3 &&
+    evs.every((ev, idx) => idx === 0 || Number(ev.dayNum) === Number(evs[idx - 1].dayNum) + 1);
+  if (areAllConsecutive) {
+    return `${evs[0].dayNum}–${evs[evs.length - 1].dayNum} ${evs[0].monthShort}`;
+  }
+  return `${joinLabels(evs.map((e) => e.dayNum))} ${evs[0].monthShort}`;
 };
 
 export const getSelectedVenues = (selectedEvents) => {
@@ -56,13 +61,9 @@ export const getSelectedVenues = (selectedEvents) => {
     .map((v) => {
       const evs = byVenue.get(v.id);
       const names = evs.map((e) => e.shortLabel).join(' · ');
-      const days =
-        evs.length === 1
-          ? evs[0].shortDate
-          : `${evs[0].dayNum}–${evs[evs.length - 1].dayNum} Dec`;
       return {
         ...v,
-        badge: `${names} (${days})`,
+        badge: `${names} (${formatVenueDays(evs)})`,
       };
     });
 };

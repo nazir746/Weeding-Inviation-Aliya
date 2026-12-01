@@ -6,22 +6,60 @@ const toBase64Url = (bytes) => {
 };
 
 const fromBase64Url = (str) => {
-  const normalized = str.replace(/-/g, '+').replace(/_/g, '/');
+  const normalized = str.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
   const padLen = (4 - (normalized.length % 4)) % 4;
-  const padded = normalized + '='.repeat(padLen);
-  const binary = atob(padded);
+  const binary = atob(normalized + '='.repeat(padLen));
   return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 };
 
+/**
+ * Normalize a guest display string: strip ASCII control characters (turning
+ * newlines/tabs into spaces) and trim while preserving Unicode & emojis.
+ */
+export const sanitizeGuestName = (guestName) => {
+  if (typeof guestName !== 'string') return '';
+  let cleaned = '';
+  for (const ch of guestName) {
+    const code = ch.codePointAt(0);
+    cleaned += code < 0x20 || code === 0x7f ? ' ' : ch;
+  }
+  return cleaned.replace(/ {2,}/g, ' ').trim();
+};
+
+/**
+ * Parse a comma-separated event list query param into canonical event IDs.
+ */
+export const parseEventsCsv = (raw, allEventIds) => {
+  if (!raw || typeof raw !== 'string') return allEventIds;
+  const requested = raw
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return normalizeSelectedEventIds(requested, allEventIds);
+};
+
+/**
+ * Map arbitrary requested event IDs to canonical order, falling back to allEventIds.
+ */
+export const normalizeSelectedEventIds = (selectedEventIds, allEventIds) => {
+  if (!Array.isArray(selectedEventIds) || selectedEventIds.length === 0) return allEventIds;
+  const selectedSet = new Set(selectedEventIds);
+  const ordered = allEventIds.filter((id) => selectedSet.has(id));
+  return ordered.length > 0 ? ordered : allEventIds;
+};
+
+/**
+ * Strip the private host builder path suffix (including static .html variants).
+ */
 export const stripHostPath = (pathname) => {
   if (typeof pathname !== 'string') return '/';
-  return pathname.replace(/\/aliyahost\/?$/i, '') || '/';
+  return (
+    pathname.replace(/\/(?:aliyahost(?:\.html|\/index\.html)?|index\.html)\/?$/i, '') || '/'
+  );
 };
 
 export const encodeInviteToken = (guestName, selectedEventIds, allEventIds) => {
-  const validIds = Array.isArray(selectedEventIds) && selectedEventIds.length > 0
-    ? selectedEventIds
-    : allEventIds;
+  const validIds = normalizeSelectedEventIds(selectedEventIds, allEventIds);
 
   let mask = 0;
   allEventIds.forEach((id, idx) => {
@@ -29,7 +67,7 @@ export const encodeInviteToken = (guestName, selectedEventIds, allEventIds) => {
   });
   if (mask === 0) mask = (1 << allEventIds.length) - 1;
 
-  const trimmedGuest = typeof guestName === 'string' ? guestName.trim() : '';
+  const trimmedGuest = sanitizeGuestName(guestName);
   const nameBytes = trimmedGuest ? new TextEncoder().encode(trimmedGuest) : new Uint8Array(0);
   const payload = new Uint8Array(1 + nameBytes.length);
   payload[0] = TOKEN_MAGIC | mask;
@@ -49,10 +87,11 @@ export const decodeInviteToken = (token, allEventIds) => {
     const eventIds = allEventIds.filter((_, idx) => (mask & (1 << idx)) !== 0);
     if (eventIds.length === 0) return null;
 
-    const guest =
+    const decoded =
       bytes.length > 1
-        ? new TextDecoder('utf-8', { fatal: true }).decode(bytes.slice(1)).trim() || null
-        : null;
+        ? new TextDecoder('utf-8', { fatal: true }).decode(bytes.slice(1))
+        : '';
+    const guest = sanitizeGuestName(decoded) || null;
 
     return { guest, eventIds };
   } catch {
@@ -62,15 +101,13 @@ export const decodeInviteToken = (token, allEventIds) => {
 
 export const buildInviteUrl = ({ origin, pathname, guestName, selectedEventIds, allEventIds }) => {
   const cleanPath = stripHostPath(pathname);
-  const url = new URL(origin + cleanPath);
-  const trimmedGuest = typeof guestName === 'string' ? guestName.trim() : '';
-  const isAllSelected =
-    !Array.isArray(selectedEventIds) ||
-    selectedEventIds.length === 0 ||
-    selectedEventIds.length >= allEventIds.length;
+  const url = new URL(cleanPath, origin);
+  const trimmedGuest = sanitizeGuestName(guestName);
+  const normalizedIds = normalizeSelectedEventIds(selectedEventIds, allEventIds);
+  const isAllSelected = normalizedIds.length >= allEventIds.length;
 
   if (trimmedGuest || !isAllSelected) {
-    url.searchParams.set('i', encodeInviteToken(trimmedGuest, selectedEventIds, allEventIds));
+    url.searchParams.set('i', encodeInviteToken(trimmedGuest, normalizedIds, allEventIds));
   }
 
   return url.toString();
